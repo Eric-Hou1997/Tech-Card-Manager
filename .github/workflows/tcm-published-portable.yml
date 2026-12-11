@@ -1,0 +1,25 @@
+name: Published TCM update from Windows v4.0.2 Portable
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  old-client:
+    runs-on: windows-2022
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ef182f25cef82d75f4d2cc028b71a60f538b703f
+          path: old
+          persist-credentials: false
+      - name: Check latest with the unchanged v4.0.2 HTTP handler
+        shell: pwsh
+        run: |
+          $version = (Get-Content rewrite/package.json -Raw | ConvertFrom-Json).version
+          $env:TCM_EXPECTED_TAG = "v$version"
+          Copy-Item tools/rewrite/portable-update-check.go.txt old/windows/published_update_test.go
+          Set-Location old/windows
+          go test -count=1 -run '^TestPublishedPortableUpdate$' -v .

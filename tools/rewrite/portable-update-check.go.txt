@@ -1,0 +1,48 @@
+package main
+
+import (
+	"encoding/json"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"testing"
+)
+
+// The old updater makes its normal anonymous request to GitHub Releases.
+func TestPublishedPortableUpdate(t *testing.T) {
+	tag := os.Getenv("TCM_EXPECTED_TAG")
+	if tag == "" {
+		t.Fatal("TCM_EXPECTED_TAG is required")
+	}
+	resp := httptest.NewRecorder()
+	handleCardUpdate(resp, httptest.NewRequest(http.MethodGet, "/api/update", nil))
+	if resp.Code != http.StatusOK {
+		t.Fatalf("old update check: HTTP %d %s", resp.Code, resp.Body.String())
+	}
+	var result struct {
+		Available bool
+		Current   string `json:"current_version"`
+		Latest    string `json:"latest_version"`
+		Name      string `json:"package_name"`
+		URL       string `json:"package_url"`
+		Page      string `json:"release_url"`
+	}
+	if err := json.Unmarshal(resp.Body.Bytes(), &result); err != nil {
+		t.Fatal(err)
+	}
+	base := "https://github.com/Eric-Hou1997/Tech-Card-Manager/releases/"
+	name := "TCM-" + tag + "-Windows-x64-EXE.zip"
+	if !result.Available || result.Current != "v4.0.2" || result.Latest != tag || result.Name != name ||
+		result.Page != base+"tag/"+tag || result.URL != base+"download/"+tag+"/"+name {
+		t.Fatalf("Unexpected old-client result: %+v", result)
+	}
+	r, err := http.Head(result.URL)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer r.Body.Close()
+	if r.StatusCode != http.StatusOK || r.ContentLength < 100000 {
+		t.Fatalf("Invalid public download: %d, %d bytes", r.StatusCode, r.ContentLength)
+	}
+	t.Logf("Official %s update handler selected %s (%d bytes) from %s", result.Current, result.Name, r.ContentLength, result.Page)
+}
