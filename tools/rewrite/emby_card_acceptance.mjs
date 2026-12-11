@@ -49,7 +49,11 @@ try {
  report.checks.push('emby-probed-real-h264-video-stream');
  report.checks.push('emby-library-read-real-nfo-and-video');
  const indexBefore=hash(await readFile(path.join(web,'index.html')));
- rust=spawn(driver,[web,path.join(temporary,'tcm-private'),movieRoot,path.join(temporary,'programdata')],{stdio:['pipe','pipe','pipe']});
+ const oldScript=path.join(temporary,'v500-card.js');
+ const historical=execFileSync('git',['show','2db2a5687da71a2259bc8c966294e0a3c30f1835:rewrite/web-card/technical-specs-card.js']);
+ if(hash(historical)!=="3b3d36af65fae3e5854a0d3229af0d21640b71df74615cbc8723bff592a2ee08")throw Error('v5.0.0 script digest mismatch');
+ await writeFile(oldScript,historical);
+ rust=spawn(driver,[web,path.join(temporary,'tcm-private'),movieRoot,path.join(temporary,'programdata'),oldScript],{stdio:['pipe','pipe','pipe']});
  rust.stderr.on('data',bytes=>{driverStderr=(driverStderr+bytes.toString()).slice(-4000);});
  const driverFailed=error=>{driverError=error;for(const receive of [...waiting])receive.reject(error);};
  rust.once('error',driverFailed);rust.once('close',(code,signal)=>driverFailed(Error(`Rust driver exited (${code??signal}): ${driverStderr}`)));
@@ -84,6 +88,14 @@ try {
   return card.textContent.includes('TCM ACCEPTANCE CAMERA') && row && Array.from(row.children).some(sibling=>sibling!==card&&sibling.textContent.includes('H264')) && card.getBoundingClientRect().height>0;
  }),{}, {timeout:30000});
  report.checks.push('loaded-item-native-video-and-tech-card-share-media-row');
+ const managerVersion=JSON.parse(await readFile(new URL('../../rewrite/package.json',import.meta.url),'utf8')).version;
+ const priorLease=JSON.parse(await readFile(path.join(web,'technical-specs-runtime.json'),'utf8'));
+ if(await page.evaluate(()=>window.__technicalSpecsCardVersion)!=='5.0.0'||priorLease.manager_version!==managerVersion||priorLease.web_card_version!=='5.0.0')throw Error('Installed v5.0.0 card did not render under the updated manager');
+ report.checks.push('published-v5.0.0-card-rendered-under-new-manager');
+ if(!(await command('repair-web')).details?.script_matches)throw Error('Explicit web card update did not apply');
+ await page.reload({waitUntil:'domcontentloaded'});
+ await page.waitForFunction(version=>window.__technicalSpecsCardVersion===version&&window.__technicalSpecsDebug?.rendered===true&&Array.from(document.querySelectorAll("[data-tech-spec-card='1']")).some(card=>card.textContent.includes('TCM ACCEPTANCE CAMERA')),managerVersion,{timeout:60000});
+ report.checks.push('updated-web-card-rendered-after-explicit-maintenance');
  await page.getByText('TCM ACCEPTANCE CAMERA',{exact:false}).first().scrollIntoViewIfNeeded();
  await page.screenshot({path:path.join(reportDirectory,'card-rendered.png'),fullPage:true});report.checks.push('real-emby-item-page-rendered-card-value');
  const localeTitles={'zh-CN':'技术规格','zh-Hant':'技術規格','en-US':'Technical Specs'};

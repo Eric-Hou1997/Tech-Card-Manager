@@ -3,6 +3,7 @@ v5.0.1
 Older movie libraries and cards
 • When the Emby database lacks a movie ID, folder discovery checks direct IMDb uniqueid, legacy imdbid and IMDb technicalspecs elements. An invalid first ID no longer hides later evidence for folder classification.
 • The card index accepts tt, TT and mixed-case prefixes while retaining the original ID precedence. Refresh an existing folder to reparse its cache. NFO bytes, modification times and tags are preserved.
+• An already installed v5.0.0 card keeps rendering when only the manager is upgraded. Use web card maintenance in Settings to update the server-side card explicitly.
 • The upgrade recognizes official v4.1.0 and v5.0.0 card scripts. Customized scripts still require manual review.
 
 Platform and distribution

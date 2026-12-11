@@ -1212,3 +1212,47 @@ fn released_v500_card_can_be_reviewed_and_updated_without_claiming_a_modified_co
     integration.apply(&remove.id, &remove.fingerprint).unwrap();
     assert_eq!(fs::read(web.join("index.html")).unwrap(), original);
 }
+
+#[test]
+fn installed_v500_card_keeps_its_runtime_protocol_until_explicit_web_maintenance() {
+    let (_temp, web, backup) = setup();
+    let target = Integration::open(&web, &backup).unwrap();
+    let script = include_str!("../../../web-card/technical-specs-card.js");
+    let old = script.replacen(
+        &format!(
+            "const WEB_CARD_VERSION = \"{}\";",
+            env!("CARGO_PKG_VERSION")
+        ),
+        "const WEB_CARD_VERSION = \"5.0.0\";",
+        1,
+    );
+    let plan = target
+        .plan("old", "install", old.as_bytes(), &index(), b"{}")
+        .unwrap();
+    target.apply(&plan.id, &plan.fingerprint).unwrap();
+    let lease = target.begin_session("new-manager").unwrap();
+    assert_eq!(lease.manager_version, env!("CARGO_PKG_VERSION"));
+    assert_eq!(lease.web_card_version, "5.0.0");
+    assert!(target.status().unwrap().details.unwrap().runtime_valid);
+    assert_eq!(
+        target
+            .renew_session("new-manager", 2, true)
+            .unwrap()
+            .web_card_version,
+        "5.0.0"
+    );
+    assert_eq!(
+        fs::read(web.join("technical-specs-card.js")).unwrap(),
+        old.as_bytes()
+    );
+    target
+        .repair_web(
+            "explicit",
+            script.as_bytes(),
+            &emby::bundled_card_languages().unwrap(),
+        )
+        .unwrap();
+    let new = target.renew_session("new-manager", 3, true).unwrap();
+    assert_eq!(new.web_card_version, env!("CARGO_PKG_VERSION"));
+    assert!(target.status().unwrap().details.unwrap().runtime_valid);
+}

@@ -13,9 +13,9 @@ use tcm_core::{
 };
 fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
     let args: Vec<_> = std::env::args().skip(1).collect();
-    if args.len() != 4 {
+    if !(4..=5).contains(&args.len()) {
         return Err(
-            "usage: emby_acceptance WEB_ROOT PRIVATE_ROOT MOVIE_ROOT EMBY_DATA_ROOT".into(),
+            "usage: emby_acceptance WEB_ROOT PRIVATE_ROOT MOVIE_ROOT EMBY_DATA_ROOT [V500_CARD_SCRIPT]".into(),
         );
     }
     let discovered = tcm_core::emby_libraries::discover(Path::new(&args[3]), &[])?;
@@ -62,12 +62,24 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
         &private.join("backups"),
     )?);
     let js = include_bytes!("../../../web-card/technical-specs-card.js");
+    let baseline = args.get(4).map(std::fs::read).transpose()?;
+    let languages = emby::bundled_card_languages()?;
+    let initial_languages = if let Some(bytes) = &baseline {
+        if hash(bytes) != "3b3d36af65fae3e5854a0d3229af0d21640b71df74615cbc8723bff592a2ee08" {
+            return Err("Expected the exact published v5.0.0 card script".into());
+        }
+        let mut value: serde_json::Value = serde_json::from_slice(&languages)?;
+        value["catalog_app_version"] = "v5.0.0".into();
+        serde_json::to_vec(&value)?
+    } else {
+        languages.clone()
+    };
     let plan = integration.plan(
         "install",
         "install",
-        js,
+        baseline.as_deref().unwrap_or(js),
         &index,
-        &emby::bundled_card_languages()?,
+        &initial_languages,
     )?;
     integration.apply(&plan.id, &plan.fingerprint)?;
     let mut service =
@@ -92,6 +104,10 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
                     store.clone(),
                 )?;
                 println!("{}", serde_json::to_string(&service.status()?)?);
+            }
+            "repair-web" => {
+                let repaired = service.repair_web("upgrade-card", js, &languages)?;
+                println!("{}", serde_json::to_string(&repaired)?);
             }
             "remove" => {
                 service.stop()?;

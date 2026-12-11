@@ -31,6 +31,8 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
+      - name: Fetch the published v5.0.0 card fixture
+        run: git fetch --no-tags --depth=1 origin 2db2a5687da71a2259bc8c966294e0a3c30f1835
       - uses: actions/setup-node@v4
         with:
           node-version: '24'

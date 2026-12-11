@@ -12,13 +12,14 @@ use std::{
 };
 use ts_rs::TS;
 
-// Exact published card bytes can be adopted after a reviewed migration even
-// if the original manager journal is unavailable. A version string is insufficient.
+const V500_CARD_SHA256: &str = "3b3d36af65fae3e5854a0d3229af0d21640b71df74615cbc8723bff592a2ee08";
+
+// Exact published bytes can be adopted after a reviewed migration even
+// without the original manager journal. A version string is insufficient.
 fn released_card_digest(digest: &str) -> bool {
     matches!(
         digest,
-        "16ef77094694ddb0bf98f077747992587fa3ab6050c094b45226595b4e564fae" | // v4.1.0
-        "3b3d36af65fae3e5854a0d3229af0d21640b71df74615cbc8723bff592a2ee08" // v5.0.0
+        V500_CARD_SHA256 | "16ef77094694ddb0bf98f077747992587fa3ab6050c094b45226595b4e564fae"
     )
 }
 
@@ -277,6 +278,16 @@ struct Ownership {
     web_root: String,
     assets: BTreeMap<String, String>,
     session: Option<String>,
+}
+impl Ownership {
+    // An app update does not replace installed web assets. A live v5.0.0
+    // card checks the lease against its own version until explicit maintenance.
+    fn web_card_version(&self) -> &'static str {
+        match self.assets.get(JS).map(String::as_str) {
+            Some(V500_CARD_SHA256) => "5.0.0",
+            _ => env!("CARGO_PKG_VERSION"),
+        }
+    }
 }
 #[derive(Debug, Clone, Serialize, Deserialize)]
 struct Change {
@@ -609,7 +620,7 @@ impl Integration {
         let runtime_valid = runtime.is_some_and(|lease| {
             lease.version == 1
                 && lease.enabled
-                && lease.web_card_version == env!("CARGO_PKG_VERSION")
+                && lease.web_card_version == owned.web_card_version()
                 && owned.session.as_deref() == Some(&lease.session_id)
                 && chrono::DateTime::parse_from_rfc3339(&lease.expires_at).is_ok_and(|expiry| {
                     expiry > now
@@ -1288,14 +1299,20 @@ impl Integration {
         )?;
         // The previous lease is disabled before ownership changes. The new session
         // can replace it only while this instance owns the shared web-root lock.
-        self.write_lease(session, 1, enabled)
+        self.write_lease(session, 1, enabled, owner.web_card_version())
     }
-    fn write_lease(&self, session: &str, sequence: u64, enabled: bool) -> Result<Lease> {
+    fn write_lease(
+        &self,
+        session: &str,
+        sequence: u64,
+        enabled: bool,
+        web_card_version: &str,
+    ) -> Result<Lease> {
         let now = chrono::Utc::now();
         let lease = Lease {
             version: 1,
             manager_version: env!("CARGO_PKG_VERSION").into(),
-            web_card_version: env!("CARGO_PKG_VERSION").into(),
+            web_card_version: web_card_version.into(),
             session_id: session.into(),
             sequence,
             enabled,
@@ -1308,7 +1325,8 @@ impl Integration {
     }
     pub fn renew_session(&self, session: &str, sequence: u64, enabled: bool) -> Result<Lease> {
         self.require_write()?;
-        if self.ownership()?.session.as_deref() != Some(session) {
+        let owner = self.ownership()?;
+        if owner.session.as_deref() != Some(session) {
             return Err(AppError::new(
                 "emby-session-lost",
                 "Session no longer owned",
@@ -1323,7 +1341,7 @@ impl Integration {
                 ));
             }
         }
-        self.write_lease(session, sequence, enabled)
+        self.write_lease(session, sequence, enabled, owner.web_card_version())
     }
 }
 
