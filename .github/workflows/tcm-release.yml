@@ -1,6 +1,12 @@
 name: TCM v5 package preparation
 on:
   workflow_dispatch:
+    inputs:
+      target_scope:
+        type: choice
+        description: Native packaging targets
+        default: all
+        options: [all, windows-x64]
 permissions:
   contents: read
 env:
@@ -13,22 +19,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - runner: macos-15
-            target: aarch64-apple-darwin
-            bundles: dmg
-          - runner: windows-2022
-            target: x86_64-pc-windows-msvc
-            bundles: nsis
-          - runner: windows-11-arm
-            target: aarch64-pc-windows-msvc
-            bundles: nsis
-          - runner: ubuntu-22.04
-            target: x86_64-unknown-linux-gnu
-            bundles: appimage,deb,rpm
-          - runner: ubuntu-22.04-arm
-            target: aarch64-unknown-linux-gnu
-            bundles: appimage,deb,rpm
+        include: >-
+          ${{ fromJSON(inputs.target_scope == 'windows-x64'
+            && '[{"runner":"windows-2022","target":"x86_64-pc-windows-msvc","bundles":"nsis"}]'
+            || '[{"runner":"macos-15","target":"aarch64-apple-darwin","bundles":"dmg"},{"runner":"windows-2022","target":"x86_64-pc-windows-msvc","bundles":"nsis"},{"runner":"windows-11-arm","target":"aarch64-pc-windows-msvc","bundles":"nsis"},{"runner":"ubuntu-22.04","target":"x86_64-unknown-linux-gnu","bundles":"appimage,deb,rpm"},{"runner":"ubuntu-22.04-arm","target":"aarch64-unknown-linux-gnu","bundles":"appimage,deb,rpm"}]') }}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 60
     defaults:

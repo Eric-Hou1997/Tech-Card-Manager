@@ -65,7 +65,16 @@ def collect(target, target_dir, output):
         companion = output / f'TCM-v{version}-Windows-x64-EXE.zip'
         with zipfile.ZipFile(companion, 'x', zipfile.ZIP_STORED) as archive:
             archive.write(setup, setup.name)
-            archive.writestr('Upgrade.cmd', f'@echo off\r\n"%~dp0{setup.name}" /P /R\r\nexit /b %errorlevel%\r\n'.encode('ascii'))
+            launch = [
+                '@echo off', 'setlocal EnableExtensions DisableDelayedExpansion',
+                f'"%~dp0{setup.name}" /P', 'if errorlevel 1 exit /b %errorlevel%',
+                'set "TCM_INSTALL_DIR="',
+                '''for /f "tokens=1,2,*" %%A in ('reg.exe query "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\Tech Card Manager" /v InstallLocation 2^>nul') do if /i "%%B"=="REG_SZ" set "TCM_INSTALL_DIR=%%~C"''',
+                'if not defined TCM_INSTALL_DIR exit /b 2',
+                'if not exist "%TCM_INSTALL_DIR%\\Tech-Card-Manager.exe" exit /b 3',
+                'start "" "%TCM_INSTALL_DIR%\\Tech-Card-Manager.exe"', 'exit /b %errorlevel%',
+            ]
+            archive.writestr('Upgrade.cmd', ('\r\n'.join(launch) + '\r\n').encode('ascii'))
             archive.write(ROOT / 'LICENSE', 'LICENSE')
             archive.write(ROOT / 'NOTICE', 'NOTICE')
         with zipfile.ZipFile(companion) as archive:

@@ -60,6 +60,7 @@ def check(work, packages):
     assert not db_file.exists() and not marker.exists()
     events = work / 'events.jsonl'
     env = dict(os.environ, REWRITE_PROBE_REPORT=str(events), REWRITE_PROBE_AUTOCLOSE='1')
+    print('Started official v4.0.2 Portable migration exercise', flush=True)
     with subprocess.Popen([str(portable / 'Tech-Card-Manager.exe'), '--login-startup'], cwd=portable) as old:
         try:
             engine = portable / 'runtime/engine/windows-engine.ps1'
@@ -72,12 +73,14 @@ def check(work, packages):
             new_binary = next((ROOT / 'rewrite/src-tauri/target/x86_64-pc-windows-msvc/release').glob('Tech-Card-Manager.exe'))
             subprocess.run([str(new_binary), '--locate-portable-upgrade', str(extracted / setup)], check=True)
             assert Path(json.loads(marker.read_text())).samefile(portable)
+            print('Running v4.0.2 and its media workspace were located', flush=True)
         finally:
             if old.poll() is None:
                 old.terminate()
             old.wait(timeout=20)
     settings_sha = digest(settings)
     subprocess.run([os.environ['COMSPEC'], '/d', '/c', 'Upgrade.cmd'], cwd=extracted, env=env, check=True, timeout=300)
+    print('Installer and manual restart command completed.', flush=True)
     wait(lambda: events.exists() and 'frontend-mounted-ipc-roundtrip' in events.read_text(), 'Installed frontend did not start')
     wait(lambda: 'process-exit' in events.read_text(), 'New app did not finish its native startup check')
     with sqlite3.connect(db_file.as_uri() + '?mode=ro', uri=True) as db:
