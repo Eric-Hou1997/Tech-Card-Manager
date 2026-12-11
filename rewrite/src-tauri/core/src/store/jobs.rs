@@ -529,7 +529,11 @@ mod tests {
         let log = store.manager_job_log().unwrap().unwrap();
         assert!(log.contains("The current Technical Specs index contains 3 IMDb items"));
         assert!(log.contains(&root.path));
-        assert!(log.contains("dashboard-ui injection and v5.0.0 JS are both healthy"));
+        assert!(log.contains(concat!(
+            "dashboard-ui injection and v",
+            env!("CARGO_PKG_VERSION"),
+            " JS are both healthy"
+        )));
         assert_eq!(
             store.manager_job().unwrap().unwrap()["message"],
             "Completed"

@@ -137,7 +137,7 @@ impl Catalog {
         let mut total = 0;
         for index in 0..zip.len() {
             let file = zip.by_index(index).map_err(invalid)?;
-            let name = file.name().to_owned();
+            let name = file.name().map_err(invalid)?.into_owned();
             if !allowed.contains(&name)
                 || files.contains_key(&name)
                 || file.is_dir()

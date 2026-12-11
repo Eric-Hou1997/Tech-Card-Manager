@@ -1,0 +1,3 @@
+"NSNetworkVolumesUsageDescription" = "Lit les fichiers NFO des dossiers multimédias que vous sélectionnez sur les volumes réseau.";
+"NSRemovableVolumesUsageDescription" = "Lit les fichiers NFO des dossiers multimédias que vous sélectionnez sur les volumes amovibles.";
+"NSDocumentsFolderUsageDescription" = "Lit les fichiers NFO des dossiers multimédias que vous sélectionnez dans Documents.";

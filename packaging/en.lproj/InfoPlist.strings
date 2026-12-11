@@ -1,0 +1,3 @@
+"NSNetworkVolumesUsageDescription" = "Tech Card Manager reads NFO files from the media folders you select on network volumes.";
+"NSRemovableVolumesUsageDescription" = "Tech Card Manager reads NFO files from the media folders you select on removable volumes.";
+"NSDocumentsFolderUsageDescription" = "Tech Card Manager reads NFO files when you select a media folder in Documents.";

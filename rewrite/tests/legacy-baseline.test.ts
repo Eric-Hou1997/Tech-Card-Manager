@@ -1,3 +1,4 @@
+import manifest from '../package.json' with {type:'json'};
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
@@ -13,7 +14,7 @@ function normalize(html:string):unknown {
 test('legacy dialog retains original unsafe and reviewable markup, text and escaped items',async()=>{
  const original=source.split('\n').find(line=>line.startsWith('<div class="modalBackdrop" id="legacyBackdrop"'))!;
  for(const unsafePatch of [false,true])for(const visible of [false,true]){
-  let expected=original.replace('v4.1.0','v5.0.0').replace('class="modalBackdrop"',visible?'class="modalBackdrop show"':'class="modalBackdrop"').replace('<ul class="legacyList" id="legacyList"></ul>','<ul class="legacyList" id="legacyList"><li>路径 &lt;测试&gt; &amp; 旧组件</li></ul>');
+  let expected=original.replace('v4.1.0',`v${manifest.version}`).replace('class="modalBackdrop"',visible?'class="modalBackdrop show"':'class="modalBackdrop"').replace('<ul class="legacyList" id="legacyList"></ul>','<ul class="legacyList" id="legacyList"><li>路径 &lt;测试&gt; &amp; 旧组件</li></ul>');
   if(unsafePatch)expected=expected.replace('id="confirmLegacy"','id="confirmLegacy" disabled').replace('迁移所列组件并继续','需要先人工确认网页文件');
   const actual=await renderToString(createSSRApp({render:()=>h(Dialog,{visible,unsafePatch,items:['路径 <测试> & 旧组件']})}));
   assert.deepEqual(normalize(actual),normalize(expected));

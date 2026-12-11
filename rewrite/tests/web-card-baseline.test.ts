@@ -1,3 +1,4 @@
+import manifest from '../package.json' with {type:'json'};
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
@@ -14,7 +15,7 @@ function replaceOnce(source:string,from:string,to:string){
 
 test('the v5 Emby card retains the complete v4.1.0 renderer except reviewed version and locale adapters',()=>{
  let normalized=current;
- normalized=replaceOnce(normalized,'const WEB_CARD_VERSION = "5.0.0";','const WEB_CARD_VERSION = "4.1.0";');
+ normalized=replaceOnce(normalized,`const WEB_CARD_VERSION = "${manifest.version}";`,'const WEB_CARD_VERSION = "4.1.0";');
  normalized=replaceOnce(normalized,`        "zh-Hant": Object.freeze({
             title: "技術規格", empty: "暫無技術規格資料",
             fields: Object.freeze({"Runtime":"正片時長","Sound mix":"聲音制式","Color":"色彩類型","Aspect ratio":"畫幅比例","Camera":"攝影器材","Laboratory":"沖印流程","Film Length":"膠片長度","Negative Format":"底片格式","Cinematographic Process":"攝影工藝","Printed Film Format":"放映格式"})

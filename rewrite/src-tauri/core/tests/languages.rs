@@ -125,7 +125,7 @@ fn extracted(bytes: &[u8]) -> BTreeMap<String, Vec<u8>> {
         let mut file = zip.by_index(i).unwrap();
         let mut bytes = Vec::new();
         file.read_to_end(&mut bytes).unwrap();
-        files.insert(file.name().into(), bytes);
+        files.insert(file.name().unwrap().into_owned(), bytes);
     }
     files
 }

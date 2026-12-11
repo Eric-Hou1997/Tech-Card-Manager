@@ -1,3 +1,4 @@
+import manifest from '../package.json' with {type:'json'};
 import data from './assets/baseline-languages.json' with {type:'json'};
 import type {LanguageOption,LanguageSnapshot,Locale} from './contracts';
 export const languageData=data as {english:Record<string,string>;v5_english:Record<string,string>;v5_traditional:Record<string,string>;traditional:string[][];names:Record<string,Record<string,string>>;options:Omit<LanguageOption,'error'>[];flags:Record<string,string>};
@@ -5,7 +6,7 @@ export const languageKey='tcm-baseline-language';
 type Invoke=<T>(command:string,args?:Record<string,unknown>)=>Promise<T>;
 export function stableMessageID(value:string){let hash=14695981039346656037n;for(const byte of new TextEncoder().encode(value.trim())){hash^=BigInt(byte);hash=BigInt.asUintN(64,hash*1099511628211n);}return 'legacy.'+hash.toString(16).padStart(16,'0');}
 export function message(source:string,locale:string,external:Record<string,string>={}):string {
- const current='v5.0.0',baseline='v4.1.0',versioned=source.includes(current);
+ const current=`v${manifest.version}`,baseline='v4.1.0',versioned=source.includes(current);
  if(versioned)source=source.replaceAll(current,baseline);
  const platform=/^(macOS|Linux) 只读索引媒体库 NFO 的$/.exec(source)?.[1];
  if(platform)source=source.replace(/^(macOS|Linux)/,'Windows');

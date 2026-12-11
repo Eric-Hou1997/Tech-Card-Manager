@@ -1,3 +1,4 @@
+import manifest from '../package.json' with {type:'json'};
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
@@ -25,7 +26,7 @@ test('actual Vue update section keeps the original initial markup and inline con
  const Panel=await component(new URL('../src/UpdatePanel.vue',import.meta.url),{'@tauri-apps/api/core':{invoke:()=>assert.fail('hidden panel must not check')},'./card-update':updateModule});
  const html=await renderToString(createSSRApp({render:()=>h(Panel,{active:false,identity:null})}));
  const start=source.indexOf('<div class="aboutUpdate">'),end=source.indexOf('<div class="aboutRule">',start);
- const expected=source.slice(start,end).replaceAll('TCM-v4.1.0-Windows-x64-EXE.zip','TCM-v5.0.0-Windows-x64-EXE.zip');
+ const expected=source.slice(start,end).replaceAll('TCM-v4.1.0-Windows-x64-EXE.zip',`TCM-v${manifest.version}-Windows-x64-EXE.zip`);
  assert.deepEqual(normalize(html),normalize(expected));
 });
 test('release, current, cached, rate-limit warning and error labels match original functions',async()=>{

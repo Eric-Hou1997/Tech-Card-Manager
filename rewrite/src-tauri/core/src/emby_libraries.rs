@@ -182,9 +182,9 @@ fn probe(root: &Path, cancelled: &AtomicBool) -> (bool, bool, Vec<String>, u32) 
             };
             checked_nfos += 1;
             let (_, bytes) = crate::library::read_bytes(&library, &path)?;
-            let item = crate::library::parse(&library, &path, &bytes)?;
-            movie |= item.kind == "Movie" && !item.imdb.is_empty();
-            tv |= matches!(item.kind.as_str(), "Series" | "Season" | "Episode");
+            let (has_movie, has_tv) = crate::library::directory_evidence(&bytes, &path)?;
+            movie |= has_movie;
+            tv |= has_tv;
             Ok(())
         })();
         if let Err(error) = result {
@@ -220,7 +220,7 @@ pub fn discover_with_control(
     }
     let data = paths::checked(data)?;
     let database = paths::within(&data, &data.join("data/library.db"))?;
-    let connection = Connection::open_with_flags(
+    let mut connection = Connection::open_with_flags(
         &database,
         OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_NO_MUTEX,
     )
@@ -234,7 +234,7 @@ pub fn discover_with_control(
         Some(move || {
             query_cancelled.load(Ordering::SeqCst) || started.elapsed() > Duration::from_secs(15)
         }),
-    );
+    )?;
     let mut statement = connection
         .prepare(QUERY)
         .map_err(|e| failure(e).at(database.display()))?;

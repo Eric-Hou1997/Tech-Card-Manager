@@ -12,6 +12,16 @@ use std::{
 };
 use ts_rs::TS;
 
+// Exact published card bytes can be adopted after a reviewed migration even
+// if the original manager journal is unavailable. A version string is insufficient.
+fn released_card_digest(digest: &str) -> bool {
+    matches!(
+        digest,
+        "16ef77094694ddb0bf98f077747992587fa3ab6050c094b45226595b4e564fae" | // v4.1.0
+        "3b3d36af65fae3e5854a0d3229af0d21640b71df74615cbc8723bff592a2ee08" // v5.0.0
+    )
+}
+
 const BEGIN: &str = "<!-- IMDbTechManager WebPatch BEGIN -->";
 const END: &str = "<!-- IMDbTechManager WebPatch END -->";
 const JS: &str = "technical-specs-card.js";
@@ -155,12 +165,6 @@ pub struct PublicIndex {
     #[serde(rename = "itemTypes")]
     pub item_types: BTreeMap<String, String>,
 }
-pub(crate) fn public_imdb(value: &str) -> Option<&str> {
-    let value = value.trim();
-    let digits = value.strip_prefix("tt")?;
-    ((5..=12).contains(&digits.len()) && digits.bytes().all(|byte| byte.is_ascii_digit()))
-        .then_some(value)
-}
 pub fn public_index(items: &[MediaItem], generated_at: String) -> PublicIndex {
     let mut result = PublicIndex {
         version: 7,
@@ -171,7 +175,7 @@ pub fn public_index(items: &[MediaItem], generated_at: String) -> PublicIndex {
     let mut ordered: Vec<_> = items.iter().collect();
     ordered.sort_by(|a, b| a.path.cmp(&b.path));
     for item in ordered {
-        let Some(imdb) = public_imdb(&item.imdb) else {
+        let Some(digits) = crate::library::imdb_digits(&item.imdb) else {
             continue;
         };
         if item.error.is_some()
@@ -180,7 +184,8 @@ pub fn public_index(items: &[MediaItem], generated_at: String) -> PublicIndex {
         {
             continue;
         }
-        let entry = result.items.entry(imdb.into()).or_default();
+        let imdb = format!("tt{digits}");
+        let entry = result.items.entry(imdb.clone()).or_default();
         for (key, values) in &item.specs {
             let merged = entry.entry(key.clone()).or_default();
             for value in values {
@@ -192,10 +197,7 @@ pub fn public_index(items: &[MediaItem], generated_at: String) -> PublicIndex {
                 }
             }
         }
-        let kind = result
-            .item_types
-            .entry(imdb.into())
-            .or_insert(item.kind.clone());
+        let kind = result.item_types.entry(imdb).or_insert(item.kind.clone());
         if item.kind == "Series" {
             *kind = "Series".into();
         }
@@ -640,8 +642,7 @@ impl Integration {
         let legacy_patch = if malformed_patch || (patch_present && owned.assets.is_empty()) {
             let recognized = script.as_deref().is_some_and(|raw| {
                 raw == include_bytes!("../../../web-card/technical-specs-card.js")
-                    || hash(raw)
-                        == "16ef77094694ddb0bf98f077747992587fa3ab6050c094b45226595b4e564fae"
+                    || released_card_digest(&hash(raw))
             });
             let unsafe_patch = malformed_patch || !recognized;
             let reference_version =
@@ -885,10 +886,9 @@ impl Integration {
         let mut candidates: BTreeMap<String, Option<Vec<u8>>> = BTreeMap::new();
         if action == "adopt" {
             let old_script = digest(&self.web.join(JS))?;
-            let recognized = old_script.as_ref().is_some_and(|digest| {
-                digest == &hash(javascript)
-                    || digest == "16ef77094694ddb0bf98f077747992587fa3ab6050c094b45226595b4e564fae"
-            });
+            let recognized = old_script
+                .as_ref()
+                .is_some_and(|digest| digest == &hash(javascript) || released_card_digest(digest));
             if !legacy || !recognized {
                 return Err(AppError::new("emby-legacy-unrecognized", "Legacy migration requires a recognized marker and the exact baseline card script"));
             }

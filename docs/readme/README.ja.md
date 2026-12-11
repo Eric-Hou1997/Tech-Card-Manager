@@ -25,6 +25,8 @@
 
 v5.0.0 は技術スタックとシステム統合のみを変更し、v4.1.0 の機能、画面、操作の維持を目標とします。TCM は引き続き NFO の読み取り、Emby カード管理、手動更新を行い、AI はありません。実際の Emby、原生画面と操作全体、および Windows/Linux の実行検証は未完了です。ソース検査やパッケージ生成で合格とはしません。既存のスクリーンショットは元の画面の参考です。
 
+v5.0.1 では、従来の映画フォルダと大文字・小文字が混在する IMDb ID の認識を修正しました。既存のフォルダを更新するとカード用の索引が再構築されます。NFO ファイルは引き続き読み取り専用です。
+
 ## 🎬 概要
 
 **Tech Card Manager (TCM)** は、メディアの NFO ファイルに既に存在する **Technical Specifications** を、実際の Emby 閲覧体験へ取り込みます。
@@ -517,19 +519,19 @@ v5 のパッケージ対象は macOS ARM64、Windows x64/ARM64、Linux x64/ARM64
 
 ### 1. ダウンロード
 
-[GitHub Releases](https://github.com/Eric-Hou1997/Tech-Card-Manager/releases) から OS とアプリのアーキテクチャに合うパッケージを取得してください。v5.0.0 のファイル名は以下のとおりです。Setup.exe はインストーラー、AppImage は実行ファイルです。
+[GitHub Releases](https://github.com/Eric-Hou1997/Tech-Card-Manager/releases) から OS とアプリのアーキテクチャに合うパッケージを取得してください。v5.0.1 のファイル名は以下のとおりです。Setup.exe はインストーラー、AppImage は実行ファイルです。
 
 | システム | アーキテクチャ | パッケージ |
 | --- | --- | --- |
-| macOS | ARM64 | `TCM-v5.0.0-MacOS-AArch64.dmg` |
-| Windows | x64 | `TCM-v5.0.0-Windows-x64-Setup.exe` |
-| Windows | ARM64 | `TCM-v5.0.0-Windows-AArch64-Setup.exe` |
-| Linux | x64 | `TCM-v5.0.0-Linux-x64.AppImage` |
-| Linux | x64 | `TCM-v5.0.0-Linux-x64.deb` |
-| Linux | x64 | `TCM-v5.0.0-Linux-x64.rpm` |
-| Linux | ARM64 | `TCM-v5.0.0-Linux-AArch64.AppImage` |
-| Linux | ARM64 | `TCM-v5.0.0-Linux-AArch64.deb` |
-| Linux | ARM64 | `TCM-v5.0.0-Linux-AArch64.rpm` |
+| macOS | ARM64 | `TCM-v5.0.1-MacOS-AArch64.dmg` |
+| Windows | x64 | `TCM-v5.0.1-Windows-x64-Setup.exe` |
+| Windows | ARM64 | `TCM-v5.0.1-Windows-AArch64-Setup.exe` |
+| Linux | x64 | `TCM-v5.0.1-Linux-x64.AppImage` |
+| Linux | x64 | `TCM-v5.0.1-Linux-x64.deb` |
+| Linux | x64 | `TCM-v5.0.1-Linux-x64.rpm` |
+| Linux | ARM64 | `TCM-v5.0.1-Linux-AArch64.AppImage` |
+| Linux | ARM64 | `TCM-v5.0.1-Linux-AArch64.deb` |
+| Linux | ARM64 | `TCM-v5.0.1-Linux-AArch64.rpm` |
 
 ---
 
@@ -598,7 +600,7 @@ Manager はトレイへ最小化でき、デスクトップ上に表示してお
 
 ## 🔄 更新
 
-設定は元の手動フローを維持します：更新確認、画面内ダウンロード確認、システムブラウザー起動です。インストール方式に応じ DMG、NSIS、AppImage、DEB、RPM を選び、自動インストールや自動置換は行いません。該当パッケージ取得 → 完全終了 → インストールまたは置換 → ユーザーデータとバックアップ保持 → 再起動 → 状態確認。DEB/RPM はシステムのパッケージ管理で更新します。リリースは `TCM-v5.0.0-SHA256SUMS.txt` を含み、先にダウンロードのハッシュを確認してください。
+設定は元の手動フローを維持します：更新確認、画面内ダウンロード確認、システムブラウザー起動です。インストール方式に応じ DMG、NSIS、AppImage、DEB、RPM を選び、自動インストールや自動置換は行いません。該当パッケージ取得 → 完全終了 → インストールまたは置換 → ユーザーデータとバックアップ保持 → 再起動 → 状態確認。DEB/RPM はシステムのパッケージ管理で更新します。リリースは `TCM-v5.0.1-SHA256SUMS.txt` を含み、先にダウンロードのハッシュを確認してください。
 
 ---
 
@@ -687,7 +689,7 @@ main
 
 * 完全な公開ソースコード
 * Tauri 2 GUI (macOS ARM64 / Windows x64, ARM64 / Linux x64, ARM64)
-* v5.0.0 Release
+* v5.0.1 Release
 * SHA-256 チェックサムファイル
 * 読み取り専用 NFO インデックス
 * Emby Technical Specifications Web Card

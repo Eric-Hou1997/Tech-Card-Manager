@@ -2,14 +2,12 @@ use crate::{hash, AppError, LibraryRoot, MediaItem, Ownership, Result, Tag};
 use roxmltree::{Document, Node};
 use std::{borrow::Cow, collections::BTreeMap, path::Path, sync::LazyLock};
 // Bump whenever parsing/ownership semantics change, including validation builds.
-pub const PARSER_REVISION: u32 = 5;
+pub const PARSER_REVISION: u32 = 6;
 static TAG_COLON: LazyLock<regex::Regex> =
     LazyLock::new(|| regex::Regex::new(r"\s*:\s*").expect("constant regex"));
 static TAG_RATIO: LazyLock<regex::Regex> = LazyLock::new(|| {
     regex::Regex::new(r"^(\d+(?:\.\d+)?):(\d+)(?:\s*\(.*\))?$").expect("constant regex")
 });
-static IMDB_ID: LazyLock<regex::Regex> =
-    LazyLock::new(|| regex::Regex::new(r"^tt\d{5,12}$").expect("constant regex"));
 static XML_ENCODING: LazyLock<regex::Regex> = LazyLock::new(|| {
     regex::Regex::new(r#"[\t\r\n ]encoding[\t\r\n ]*=[\t\r\n ]*(?:"([A-Za-z][A-Za-z0-9._-]*)"|'([A-Za-z][A-Za-z0-9._-]*)')"#)
         .expect("constant regex")
@@ -94,22 +92,69 @@ fn html_decode(value: &str) -> Cow<'_, str> {
     output.push_str(remaining);
     Cow::Owned(output)
 }
+pub(crate) fn imdb_digits(value: &str) -> Option<&str> {
+    let value = value.trim();
+    if !value.get(..2)?.eq_ignore_ascii_case("tt") {
+        return None;
+    }
+    let digits = &value[2..];
+    ((5..=12).contains(&digits.len()) && digits.bytes().all(|b| b.is_ascii_digit()))
+        .then_some(digits)
+}
+
+fn imdb_unique_id(node: Node<'_, '_>) -> bool {
+    node.has_tag_name("uniqueid")
+        && node
+            .attribute("type")
+            .is_some_and(|s| s.trim().eq_ignore_ascii_case("imdb"))
+}
+
+fn imdb_specs(node: Node<'_, '_>) -> bool {
+    node.has_tag_name("technicalspecs")
+        && node
+            .attribute("source")
+            .is_some_and(|s| s.trim().eq_ignore_ascii_case("IMDb"))
+}
+
+fn xml_document<'a>(source: &'a str, path: &Path) -> Result<Document<'a>> {
+    Document::parse(source.trim_start_matches('\u{feff}'))
+        .map_err(|e| AppError::new("invalid-xml", e).at(path.display()))
+}
+
+fn media_kind(xml: Node<'_, '_>, path: &Path) -> Result<&'static str> {
+    match xml.tag_name().name().to_ascii_lowercase().as_str() {
+        "movie" => Ok("Movie"),
+        "tvshow" => Ok("Series"),
+        "season" => Ok("Season"),
+        "episodedetails" => Ok("Episode"),
+        _ => Err(AppError::new("unsupported-nfo", "Unsupported media element").at(path.display())),
+    }
+}
+
+// v4 folder discovery accepts any direct IMDb evidence. Card metadata below
+// belongs to the selected technicalspecs block and has its own ID precedence.
+pub(crate) fn directory_evidence(raw: &[u8], path: &Path) -> Result<(bool, bool)> {
+    let source = xml_source(raw, path)?;
+    let doc = xml_document(&source, path)?;
+    let xml = doc.root_element();
+    if media_kind(xml, path)? != "Movie" {
+        return Ok((false, true));
+    }
+    let movie = xml.children().any(|node| {
+        if imdb_unique_id(node) || node.has_tag_name("imdbid") {
+            imdb_digits(&text(node)).is_some()
+        } else {
+            imdb_specs(node) && node.attribute("imdbid").and_then(imdb_digits).is_some()
+        }
+    });
+    Ok((movie, false))
+}
+
 pub fn parse(root: &LibraryRoot, path: &Path, raw: &[u8]) -> Result<MediaItem> {
     let source = xml_source(raw, path)?;
-    let doc = Document::parse(source.trim_start_matches('\u{feff}'))
-        .map_err(|e| AppError::new("invalid-xml", e).at(path.display()))?;
+    let doc = xml_document(&source, path)?;
     let xml = doc.root_element();
-    let kind = match xml.tag_name().name().to_ascii_lowercase().as_str() {
-        "movie" => "Movie",
-        "tvshow" => "Series",
-        "season" => "Season",
-        "episodedetails" => "Episode",
-        _ => {
-            return Err(
-                AppError::new("unsupported-nfo", "Unsupported media element").at(path.display()),
-            )
-        }
-    };
+    let kind = media_kind(xml, path)?;
     let mut item = empty(root, path);
     item.source_hash = hash(raw);
     item.title = direct(xml, "title");
@@ -119,30 +164,23 @@ pub fn parse(root: &LibraryRoot, path: &Path, raw: &[u8]) -> Result<MediaItem> {
     item.kind = kind.into();
     item.season = direct(xml, "season");
     item.episode = direct(xml, "episode");
-    let tech = xml.children().rfind(|n| {
-        n.has_tag_name("technicalspecs")
-            && n.attribute("source")
-                .is_some_and(|s| s.trim().eq_ignore_ascii_case("IMDb"))
-    });
-    item.imdb = tech
+    let tech = xml.children().rfind(|&node| imdb_specs(node));
+    let id = tech
         .and_then(|n| n.attribute("imdbid"))
         .unwrap_or("")
-        .trim()
-        .into();
-    if item.imdb.is_empty() {
-        item.imdb = xml
-            .children()
-            .filter(|n| {
-                n.has_tag_name("uniqueid")
-                    && n.attribute("type")
-                        .is_some_and(|s| s.trim().eq_ignore_ascii_case("imdb"))
-            })
+        .trim();
+    let id = if id.is_empty() {
+        xml.children()
+            .filter(|&node| imdb_unique_id(node))
             .map(text)
             .find(|value| !value.is_empty())
-            .unwrap_or_default();
-    }
-    if !IMDB_ID.is_match(&item.imdb) {
-        item.imdb.clear();
+            .unwrap_or_default()
+            .into()
+    } else {
+        Cow::Borrowed(id)
+    };
+    if let Some(digits) = imdb_digits(&id) {
+        item.imdb = format!("tt{digits}");
     }
     let mut owners = vec![];
     if let Some(tech) = tech {

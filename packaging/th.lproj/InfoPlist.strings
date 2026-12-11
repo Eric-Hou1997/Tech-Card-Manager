@@ -1,0 +1,3 @@
+"NSNetworkVolumesUsageDescription" = "อ่านไฟล์ NFO จากโฟลเดอร์สื่อที่คุณเลือกบนไดรฟ์เครือข่าย";
+"NSRemovableVolumesUsageDescription" = "อ่านไฟล์ NFO จากโฟลเดอร์สื่อที่คุณเลือกบนไดรฟ์แบบถอดได้";
+"NSDocumentsFolderUsageDescription" = "อ่านไฟล์ NFO เมื่อคุณเลือกโฟลเดอร์สื่อในโฟลเดอร์เอกสาร";

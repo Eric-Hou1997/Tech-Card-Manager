@@ -92,9 +92,10 @@ pub struct CatalogSummary {
 }
 pub fn summary(items: &[MediaItem]) -> CatalogSummary {
     let count = |value: usize| u32::try_from(value).unwrap_or(u32::MAX);
-    let valid_id = regex::Regex::new(r"^tt\d{5,12}$").expect("IMDb pattern");
     let eligible = |item: &&MediaItem| {
-        item.error.is_none() && !item.specs.is_empty() && valid_id.is_match(item.imdb.trim())
+        item.error.is_none()
+            && !item.specs.is_empty()
+            && crate::library::imdb_digits(&item.imdb).is_some()
     };
     CatalogSummary {
         total: count(items.len()),

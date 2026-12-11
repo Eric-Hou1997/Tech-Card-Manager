@@ -1,0 +1,3 @@
+"NSNetworkVolumesUsageDescription" = "Lee los archivos NFO de las carpetas multimedia que seleccione en volúmenes de red.";
+"NSRemovableVolumesUsageDescription" = "Lee los archivos NFO de las carpetas multimedia que seleccione en volúmenes extraíbles.";
+"NSDocumentsFolderUsageDescription" = "Lee los archivos NFO de las carpetas multimedia que seleccione en Documentos.";

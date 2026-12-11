@@ -1,0 +1,3 @@
+"NSNetworkVolumesUsageDescription" = "用於讀取您選取的網路媒體目錄中的 NFO 檔案。";
+"NSRemovableVolumesUsageDescription" = "用於讀取您選取的外接儲存裝置媒體目錄中的 NFO 檔案。";
+"NSDocumentsFolderUsageDescription" = "當您選取位於「文件」中的媒體目錄時，用於讀取其中的 NFO 檔案。";

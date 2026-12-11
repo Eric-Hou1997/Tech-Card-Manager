@@ -1,0 +1,13 @@
+v5.0.1
+
+Older movie libraries and cards
+• When the Emby database lacks a movie ID, folder discovery checks direct IMDb uniqueid, legacy imdbid and IMDb technicalspecs elements. An invalid first ID no longer hides later evidence for folder classification.
+• The card index accepts tt, TT and mixed-case prefixes while retaining the original ID precedence. Refresh an existing folder to reparse its cache. NFO bytes, modification times and tags are preserved.
+• The upgrade recognizes official v4.1.0 and v5.0.0 card scripts. Customized scripts still require manual review.
+
+Platform and distribution
+• macOS includes localized descriptions for read access to selected network volumes, removable volumes and Documents folders.
+• Updated SQLite, ZIP, TLS, JSON and frontend build dependencies. The five external r2 language packs retain their v5.0.0 provenance.
+• Check for updates in Settings and confirm to open the matching package in your browser. Verify TCM-v5.0.1-SHA256SUMS.txt, fully quit the app, then install or replace it. Use the system package manager for DEB/RPM upgrades.
+• Windows v4.1.0 Portable users should download the installer manually from official Releases, keep the original folder, data and backups, and review the migration checklist in the new app.
+• Nine primary packages. The macOS ARM64 DMG contains an ad hoc signed app without Apple notarization. The Windows installers have no distributor certificate signature. Full native UI and physical Windows/Linux acceptance remain pending.

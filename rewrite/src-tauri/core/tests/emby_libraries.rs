@@ -377,3 +377,42 @@ fn original_discovery_symlink_cannot_read_another_installations_file() {
         "ambiguous-path"
     );
 }
+
+#[test]
+fn original_movie_directory_evidence_is_independent_of_the_card_id() {
+    let temp = tempfile::tempdir().unwrap();
+    let root = temp.path().canonicalize().unwrap();
+    let media = root.join("movies");
+    fs::create_dir(root.join("data")).unwrap();
+    fs::create_dir(&media).unwrap();
+    let database = root.join("data/library.db");
+    let db = rusqlite::Connection::open(&database).unwrap();
+    db.execute_batch("CREATE TABLE MediaItems(Id INTEGER,ParentId INTEGER,Name TEXT,Path TEXT,type INTEGER,ProviderIds TEXT,ExtraType TEXT); INSERT INTO MediaItems VALUES(10,2,'Movies','D:\\Movies',3,NULL,NULL),(11,10,'Film','D:\\Movies\\film.mkv',5,NULL,NULL);").unwrap();
+    drop(db);
+    let original_db = fs::read(&database).unwrap();
+    let mappings = [PathMapping {
+        server_prefix: r"D:\Movies".into(),
+        local_root: media.to_string_lossy().into(),
+    }];
+    let path = media.join("movie.nfo");
+    for (fragment, classified) in [
+        ("<uniqueid type=' IMDb '> TT1234567 </uniqueid>", true),
+        ("<imdbid>tT1234567</imdbid>", true),
+        ("<uniqueid type='imdb'>unknown</uniqueid><uniqueid type='imdb'>tt1234567</uniqueid>", true),
+        ("<technicalspecs source=' IMDb ' imdbid='Tt1234567'/><technicalspecs source='IMDb'/>", true),
+        ("<uniqueid type='tmdb'>tt1234567</uniqueid><technicalspecs source='Other' imdbid='tt1234567'/>", false),
+        ("<actor><imdbid>tt1234567</imdbid></actor><plot>tt1234567</plot>", false),
+        ("<imdbid>tt1234</imdbid>", false),
+    ] {
+        let raw = format!("\u{feff}<movie>\r\n{fragment}\r\n</movie>");
+        fs::write(&path, raw.as_bytes()).unwrap();
+        let mtime = fs::metadata(&path).unwrap().modified().unwrap();
+        let rows = discover(&root, &mappings).unwrap();
+        assert_eq!(rows.len(), 1);
+        assert_eq!(rows[0].spaces.contains(&Space::Movie), classified, "{fragment}");
+        assert_eq!(rows[0].probe_nfos, Some(1));
+        assert_eq!(fs::read(&path).unwrap(), raw.as_bytes());
+        assert_eq!(fs::metadata(&path).unwrap().modified().unwrap(), mtime);
+    }
+    assert_eq!(fs::read(database).unwrap(), original_db);
+}

@@ -110,7 +110,10 @@ fn invalid(message: &str) -> AppError {
 }
 fn validate_index(index: &PublicIndex) -> Result<()> {
     if index.version != 7
-        || index.items.keys().any(|id| emby::public_imdb(id).is_none())
+        || index
+            .items
+            .keys()
+            .any(|id| !id.trim().starts_with("tt") || crate::library::imdb_digits(id).is_none())
         || index
             .items
             .keys()

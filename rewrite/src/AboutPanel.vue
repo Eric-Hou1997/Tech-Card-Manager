@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import manifest from '../package.json' with {type:'json'};
 import logo from './assets/TCM_logo_tiny.png';
 import UpdatePanel from './UpdatePanel.vue';
 import {computed,onMounted,onUnmounted,ref,inject} from 'vue';
@@ -9,7 +10,7 @@ import type {InstallationIdentity} from './contracts';
 defineProps<{active:boolean}>();
 const emit=defineEmits<{notify:[message:string]}>();
 const identity=ref<InstallationIdentity|null>(null);let alive=true;
-const metadata=computed(()=>{const i=identity.value;if(!i)return 'v5.0.0';const os=i.os==='darwin'?'macOS':i.os==='windows'?'Windows':'Linux',arch=i.arch==='aarch64'?'ARM64':'x64',channel=({app:'DMG',nsis:'NSIS',appimage:'AppImage',deb:'DEB',rpm:'RPM',portable:'Portable'} as Record<string,string>)[i.channel];return `v5.0.0　${os} · ${arch} ${channel}`;});
+const metadata=computed(()=>{const i=identity.value;if(!i)return `v${manifest.version}`;const os=i.os==='darwin'?'macOS':i.os==='windows'?'Windows':'Linux',arch=i.arch==='aarch64'?'ARM64':'x64',channel=({app:'DMG',nsis:'NSIS',appimage:'AppImage',deb:'DEB',rpm:'RPM',portable:'Portable'} as Record<string,string>)[i.channel];return `v${manifest.version}　${os} · ${arch} ${channel}`;});
 const legalEnglish=computed(()=>!['zh-CN','zh-Hant'].includes(languages?.snapshot.locale||'zh-CN'));
 const privacyUrl=computed(()=>`https://github.com/Eric-Hou1997/Tech-Card-Manager/blob/main/${legalEnglish.value?'docs/legal/PRIVACY.en.md':'PRIVACY.md'}`);
 const termsUrl=computed(()=>`https://github.com/Eric-Hou1997/Tech-Card-Manager/blob/main/${legalEnglish.value?'docs/legal/TERMS.en.md':'TERMS.md'}`);

@@ -190,7 +190,7 @@ fn public_feed_is_path_free_merges_series_and_excludes_episodes() {
     }
     let mut trimmed = items[0].clone();
     trimmed.path = "trimmed".into();
-    trimmed.imdb = " tt7654321 ".into();
+    trimmed.imdb = " TT7654321 ".into();
     trimmed.specs.get_mut("Camera").unwrap()[0] = "Trimmed".into();
     items.push(trimmed);
     let public = public_index(&items, "2026-09-11T00:00:00Z".into());
@@ -1074,7 +1074,10 @@ fn diagnostic_file_observations_do_not_confuse_installed_running_and_valid() {
     integration.apply(&plan.id, &plan.fingerprint).unwrap();
     let installed = integration.status().unwrap().details.unwrap();
     assert!(installed.script_matches && installed.data_valid);
-    assert_eq!(installed.script_version.as_deref(), Some("5.0.0"));
+    assert_eq!(
+        installed.script_version.as_deref(),
+        Some(env!("CARGO_PKG_VERSION"))
+    );
     assert_eq!(
         installed.data_fingerprint,
         Some(index_fingerprint(&index()).unwrap())
@@ -1146,4 +1149,66 @@ fn diagnostic_index_identity_excludes_only_generation_time() {
         index_fingerprint(&original).unwrap(),
         index_fingerprint(&next).unwrap()
     );
+}
+
+#[test]
+fn released_v500_card_can_be_reviewed_and_updated_without_claiming_a_modified_copy() {
+    let (_temp, web, backup) = setup();
+    let source = include_str!("../../../web-card/technical-specs-card.js");
+    let previous = source.replacen(
+        &format!(
+            "const WEB_CARD_VERSION = \"{}\";",
+            env!("CARGO_PKG_VERSION")
+        ),
+        "const WEB_CARD_VERSION = \"5.0.0\";",
+        1,
+    );
+    assert_eq!(
+        tcm_core::hash(previous.as_bytes()),
+        "3b3d36af65fae3e5854a0d3229af0d21640b71df74615cbc8723bff592a2ee08"
+    );
+    let original = html();
+    let patch = String::from_utf8(original.clone()).unwrap().replace("</body>", "<!-- IMDbTechManager WebPatch BEGIN --><script src=\"technical-specs-card.js?v=5.0.0\"></script><!-- IMDbTechManager WebPatch END --></body>");
+    fs::write(web.join("index.html"), patch).unwrap();
+    let js = web.join("technical-specs-card.js");
+    fs::write(&js, &previous).unwrap();
+    let integration = Integration::open(&web, &backup).unwrap();
+    let observation = integration.status().unwrap().legacy_patch.unwrap();
+    assert!(!observation.unsafe_patch);
+    fs::write(&js, format!("{previous}\n// customized")).unwrap();
+    assert!(
+        integration
+            .status()
+            .unwrap()
+            .legacy_patch
+            .unwrap()
+            .unsafe_patch
+    );
+    assert!(integration
+        .plan_adoption(
+            "changed",
+            &observation.fingerprint,
+            source.as_bytes(),
+            &index(),
+            b"{}"
+        )
+        .is_err());
+    fs::write(&js, &previous).unwrap();
+    let update = integration
+        .plan_adoption(
+            "update-500",
+            &observation.fingerprint,
+            source.as_bytes(),
+            &index(),
+            b"{}",
+        )
+        .unwrap();
+    integration.apply(&update.id, &update.fingerprint).unwrap();
+    let status = integration.status().unwrap().details.unwrap();
+    assert!(status.script_matches && status.data_valid);
+    let remove = integration
+        .plan("remove-501", "remove", source.as_bytes(), &index(), b"{}")
+        .unwrap();
+    integration.apply(&remove.id, &remove.fingerprint).unwrap();
+    assert_eq!(fs::read(web.join("index.html")).unwrap(), original);
 }

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>NSNetworkVolumesUsageDescription</key>
+    <string>Tech Card Manager reads NFO files from the media folders you select on network volumes.</string>
+    <key>NSRemovableVolumesUsageDescription</key>
+    <string>Tech Card Manager reads NFO files from the media folders you select on removable volumes.</string>
+    <key>NSDocumentsFolderUsageDescription</key>
+    <string>Tech Card Manager reads NFO files when you select a media folder in Documents.</string>
+</dict>
+</plist>

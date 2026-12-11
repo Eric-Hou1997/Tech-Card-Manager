@@ -25,6 +25,8 @@ Read-only NFO indexing and Technical Specifications card management for **Emby S
 
 v5.0.0 changes only the technology stack and platform integration, aiming to preserve v4.1.0 functionality, UI and operation. TCM still reads NFO files, manages Emby cards and updates manually, without AI. Real Emby, complete native UI/operation and Windows/Linux runtime acceptance remain incomplete; source checks and packages do not prove them. Existing screenshots are references for the original UI.
 
+v5.0.1 fixes detection of older movie folders and IMDb IDs with mixed-case prefixes. Refresh an existing folder to rebuild its card index. NFO files stay read-only.
+
 ## 🎬 About
 
 **Tech Card Manager (TCM)** brings **Technical Specifications** that already exist in media NFO files into the actual Emby browsing experience.
@@ -519,19 +521,19 @@ v5 packaging covers macOS ARM64, Windows x64/ARM64 and Linux x64/ARM64: five tar
 
 ### 1. Download
 
-Download a package matching your OS and application architecture from [GitHub Releases](https://github.com/Eric-Hou1997/Tech-Card-Manager/releases). v5.0.0 filenames are listed below. Setup.exe is an installer; AppImage is an executable file.
+Download a package matching your OS and application architecture from [GitHub Releases](https://github.com/Eric-Hou1997/Tech-Card-Manager/releases). v5.0.1 filenames are listed below. Setup.exe is an installer; AppImage is an executable file.
 
 | System | Architecture | Package |
 | --- | --- | --- |
-| macOS | ARM64 | `TCM-v5.0.0-MacOS-AArch64.dmg` |
-| Windows | x64 | `TCM-v5.0.0-Windows-x64-Setup.exe` |
-| Windows | ARM64 | `TCM-v5.0.0-Windows-AArch64-Setup.exe` |
-| Linux | x64 | `TCM-v5.0.0-Linux-x64.AppImage` |
-| Linux | x64 | `TCM-v5.0.0-Linux-x64.deb` |
-| Linux | x64 | `TCM-v5.0.0-Linux-x64.rpm` |
-| Linux | ARM64 | `TCM-v5.0.0-Linux-AArch64.AppImage` |
-| Linux | ARM64 | `TCM-v5.0.0-Linux-AArch64.deb` |
-| Linux | ARM64 | `TCM-v5.0.0-Linux-AArch64.rpm` |
+| macOS | ARM64 | `TCM-v5.0.1-MacOS-AArch64.dmg` |
+| Windows | x64 | `TCM-v5.0.1-Windows-x64-Setup.exe` |
+| Windows | ARM64 | `TCM-v5.0.1-Windows-AArch64-Setup.exe` |
+| Linux | x64 | `TCM-v5.0.1-Linux-x64.AppImage` |
+| Linux | x64 | `TCM-v5.0.1-Linux-x64.deb` |
+| Linux | x64 | `TCM-v5.0.1-Linux-x64.rpm` |
+| Linux | ARM64 | `TCM-v5.0.1-Linux-AArch64.AppImage` |
+| Linux | ARM64 | `TCM-v5.0.1-Linux-AArch64.deb` |
+| Linux | ARM64 | `TCM-v5.0.1-Linux-AArch64.rpm` |
 
 ---
 
@@ -600,7 +602,7 @@ The Manager can be minimized to the tray and does not need to remain visible on 
 
 ## 🔄 Updating
 
-Settings retain the original manual workflow: check updates, confirm the inline download prompt and open the system browser. The app selects DMG, NSIS, AppImage, DEB or RPM for the installed channel and does not install updates or replace itself automatically. Download the matching package → fully exit → install or replace → preserve user data and backups → restart → verify running state. Upgrade DEB/RPM through the system package manager. Release assets include `TCM-v5.0.0-SHA256SUMS.txt`; verify the downloaded file digest first.
+Settings retain the original manual workflow: check updates, confirm the inline download prompt and open the system browser. The app selects DMG, NSIS, AppImage, DEB or RPM for the installed channel and does not install updates or replace itself automatically. Download the matching package → fully exit → install or replace → preserve user data and backups → restart → verify running state. Upgrade DEB/RPM through the system package manager. Release assets include `TCM-v5.0.1-SHA256SUMS.txt`; verify the downloaded file digest first.
 
 ---
 
@@ -689,7 +691,7 @@ Currently available:
 
 * Complete public source code
 * Tauri 2 GUI (macOS ARM64 / Windows x64, ARM64 / Linux x64, ARM64)
-* v5.0.0 Release
+* v5.0.1 Release
 * SHA-256 checksum file
 * Read-only NFO indexing
 * Emby Technical Specifications Web Card

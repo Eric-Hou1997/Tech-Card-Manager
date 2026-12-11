@@ -1,0 +1,3 @@
+"NSNetworkVolumesUsageDescription" = "Приложение читает файлы NFO из выбранных вами папок с медиафайлами на сетевых дисках.";
+"NSRemovableVolumesUsageDescription" = "Приложение читает файлы NFO из выбранных вами папок с медиафайлами на съёмных дисках.";
+"NSDocumentsFolderUsageDescription" = "Приложение читает файлы NFO, если вы выбрали папку с медиафайлами в папке «Документы».";

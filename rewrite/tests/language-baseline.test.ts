@@ -1,3 +1,4 @@
+import manifest from '../package.json' with {type:'json'};
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
@@ -38,12 +39,12 @@ test('baseline literals and external text lookup retain the original translation
  }
 });
 test('current v5 version is shown while unchanged baseline translation IDs remain usable',()=>{
- const source='启动 v5.0.0 前，需要分别处理下列旧程序、后台组件或网页卡片。程序只处理能够严格确认属于旧版 Card 软件的项目；修改 Emby 文件前会建立并验证备份。';
+ const source=`启动 v${manifest.version} 前，需要分别处理下列旧程序、后台组件或网页卡片。程序只处理能够严格确认属于旧版 Card 软件的项目；修改 Emby 文件前会建立并验证备份。`;
  const baseline='启动 v4.1.0 前，需要分别处理下列旧程序、后台组件或网页卡片。程序只处理能够严格确认属于旧版 Card 软件的项目；修改 Emby 文件前会建立并验证备份。';
  const english=languageData.english[baseline];
  assert.ok(english);
- assert.equal(message(source,'en-US'),english.replace('v4.1.0','v5.0.0'));
- assert.equal(message(source,'fr-FR',{[stableMessageID(english)]:'Avant de démarrer v4.1.0, traiter les composants hérités.'}),'Avant de démarrer v5.0.0, traiter les composants hérités.');
+ assert.equal(message(source,'en-US'),english.replace('v4.1.0',`v${manifest.version}`));
+ assert.equal(message(source,'fr-FR',{[stableMessageID(english)]:'Avant de démarrer v4.1.0, traiter les composants hérités.'}),`Avant de démarrer v${manifest.version}, traiter les composants hérités.`);
 });
 test('macOS and Linux console hints reuse the original translated message without retaining Chinese text',async()=>{
  const baseline='Windows 只读索引媒体库 NFO 的';

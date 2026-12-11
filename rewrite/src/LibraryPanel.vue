@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import manifest from '../package.json' with {type:'json'};
 import { computed, onMounted, onUnmounted, reactive, ref, watch, nextTick, provide } from 'vue';
 import { invoke } from '@tauri-apps/api/core';
 import { listen, type UnlistenFn } from '@tauri-apps/api/event';
@@ -287,7 +288,7 @@ onUnmounted(()=>{disposed=true;stateReady=false;++refreshToken;clearTimeout(sear
 <template>
  <div class="shell" ref="shell">
   <header class="top">
-   <div class="brand"><img class="logo" alt="Tech Card Manager" :src="logo"><div class="brandText"><div class="titleLine"><h1>Tech Card Manager</h1><span class="version" id="version">v5.0.0</span></div><div class="sub">Emby Server 技术规格卡片</div></div></div>
+   <div class="brand"><img class="logo" alt="Tech Card Manager" :src="logo"><div class="brandText"><div class="titleLine"><h1>Tech Card Manager</h1><span class="version" id="version">v{{manifest.version}}</span></div><div class="sub">Emby Server 技术规格卡片</div></div></div>
    <div class="topActions"><div class="statusActions"><span class="statusPill" id="embyPill" :class="!embyReady?'':target?.installed||target?.details?.script_exists||configuration.roots.length?'ok':'warn'"><span class="dot"></span><span>{{!embyReady?'正在检测 Emby':target?.installed||target?.details?.script_exists||configuration.roots.length?'Emby 已检测':'Emby 待设置'}}</span></span><span class="statusPill" id="servicePill" :class="embyReady?serviceView.pillClass:''"><span class="dot"></span><span>{{serviceView.pill}}</span></span></div><div class="commandActions"><button class="btn" id="refreshLibrary" :disabled="loading||busy||taskRunning||discoveryBusy||!roots.length" @click="scan">刷新当前媒体库</button><button class="btn" id="openSettings" @click="settingsOpen=true">设置</button></div></div>
   </header>
   <div class="banner warn" id="productBanner" :class="{show:!loading&&(!!legacyReview||!summary.roots_configured||!webHealthy)}"><div id="productBannerText">{{legacyReview?'检测到旧版组件。新版服务保持停止，只有用户确认后才会迁移。':!summary.roots_configured?'尚未选择媒体目录。完成设置后才能建立 NFO 只读索引。':target?.details?.data_valid&&target.index_current===false&&!target.details.runtime_valid?'媒体目录与卡片索引不一致，程序正在重建；完成前不会显示过期卡片。':'Emby 网页卡片尚未设置或需要维护；NFO 只读索引不受影响。'}}</div><button class="btn" id="bannerAction" :data-target="legacyReview?'legacy':'settings'" @click="bannerAction">{{legacyReview?'查看迁移提示':!summary.roots_configured?'选择媒体目录':'打开设置'}}</button></div>

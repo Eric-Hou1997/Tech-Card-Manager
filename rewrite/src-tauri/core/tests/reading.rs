@@ -705,3 +705,37 @@ fn index_update_time_survives_restart_and_cancel_does_not_claim_a_new_index() {
     assert_eq!(fs::read(&path).unwrap(), original);
     assert_eq!(fs::metadata(&path).unwrap().modified().unwrap(), modified);
 }
+
+#[test]
+fn rescan_repairs_case_variant_card_ids_from_v5_cache_without_touching_nfo() {
+    let (temp, store, config) = setup();
+    let path = Path::new(&config.roots[0].path).join("movie.nfo");
+    let raw = "\u{feff}<movie>\r\n<uniqueid type='imdb'>tt7654321</uniqueid><technicalspecs source='IMDb' imdbid=' tT1234567 '><section name='Camera'><item>ARRI</item></section></technicalspecs></movie>";
+    fs::write(&path, raw.as_bytes()).unwrap();
+    let mtime = fs::metadata(&path).unwrap().modified().unwrap();
+    store.submit(request("before-upgrade")).unwrap();
+    store.run_next(|| false, |_| {}).unwrap();
+    drop(store);
+    let db = temp.path().join("state.sqlite");
+    let old = rusqlite::Connection::open(&db).unwrap();
+    assert_eq!(
+        old.execute(
+            "UPDATE items SET body=json_set(body,'$.parser_revision',5,'$.imdb','')",
+            []
+        )
+        .unwrap(),
+        1
+    );
+    drop(old);
+    let store = Store::open(&db).unwrap();
+    assert!(store.all_items().unwrap()[0].imdb.is_empty());
+    store.submit(request("after-upgrade")).unwrap();
+    store.run_next(|| false, |_| {}).unwrap();
+    let items = store.all_items().unwrap();
+    assert_eq!(items[0].imdb, "tt1234567");
+    let index = emby::public_index(&items, String::new());
+    assert_eq!(index.items["tt1234567"]["Camera"], ["ARRI"]);
+    assert_eq!(index.items.len(), 1);
+    assert_eq!(fs::read(&path).unwrap(), raw.as_bytes());
+    assert_eq!(fs::metadata(path).unwrap().modified().unwrap(), mtime);
+}

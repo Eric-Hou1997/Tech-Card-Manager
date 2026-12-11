@@ -81,6 +81,16 @@ def inspect_package(source, entry, architecture):
                 info = plistlib.loads((app / 'Contents/Info.plist').read_bytes())
                 assert info['CFBundleIdentifier'] == 'io.github.eric-hou1997.tcm'
                 assert info['CFBundleShortVersionString'] == json.loads(CATALOG.read_text())['version']
+                source_dir = ROOT / 'rewrite/src-tauri'
+                reasons = plistlib.loads((source_dir / 'Info.plist').read_bytes())
+                for key, value in reasons.items():
+                    assert value and info.get(key) == value, f'Missing or changed macOS permission text: {key}'
+                localized = json.loads((source_dir / 'tauri.conf.json').read_text())['bundle']['macOS']['files']
+                for destination, original in localized.items():
+                    strings = app / 'Contents' / destination
+                    assert strings.read_bytes() == (source_dir / original).read_bytes(), f'Changed {destination}'
+                    translations = plistlib.loads(subprocess.check_output(['plutil', '-convert', 'xml1', '-o', '-', str(strings)]))
+                    assert translations.keys() >= reasons.keys() and all(translations[k] for k in reasons), destination
             elif kind == 'deb':
                 run('dpkg-deb', '--extract', str(source), str(unpacked))
                 actual = subprocess.check_output(['dpkg-deb', '--field', str(source), 'Architecture'], text=True).strip()
@@ -116,8 +126,9 @@ def verify(output):
     for descriptor in languages['languages'].values():
         path = output / descriptor['asset']
         assert hashlib.sha256(path.read_bytes()).hexdigest() == descriptor['sha256'], f'Language digest differs: {path}'
-    files = sorted(p for p in output.iterdir() if p.is_file() and p.name != 'TCM-v5.0.0-SHA256SUMS.txt')
-    (output / 'TCM-v5.0.0-SHA256SUMS.txt').write_text(''.join(f'{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.name}\n' for p in files))
+    checksum = output / f"TCM-v{catalog['version']}-SHA256SUMS.txt"
+    files = sorted(p for p in output.iterdir() if p.is_file() and p != checksum)
+    checksum.write_text(''.join(f'{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.name}\n' for p in files))
     print('Verified nine package files and five exact language assets; no runtime acceptance implied.')
 
 

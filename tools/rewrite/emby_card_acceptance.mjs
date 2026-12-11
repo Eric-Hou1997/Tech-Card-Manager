@@ -39,7 +39,7 @@ try {
  const auth=await api('Users/AuthenticateByName',{Username:'TCM Acceptance',Pw:password});token=auth.AccessToken;
  const movieRoot=path.join(temporary,'movies'),movie=path.join(movieRoot,'TCM Acceptance (1967)');await mkdir(movie,{recursive:true});
  const nfo=path.join(movie,'movie.nfo');
- await writeFile(nfo,'\uFEFF<movie>\r\n<title>TCM Acceptance</title><year>1967</year><uniqueid type="imdb" default="true">tt0061452</uniqueid><technicalspecs source="IMDb" imdbid="tt0061452"><section name="Camera"><item>TCM ACCEPTANCE CAMERA</item></section><section name="Sound mix"><item>Mono</item></section></technicalspecs>\r\n</movie>');
+ await writeFile(nfo,'\uFEFF<movie>\r\n<title>TCM Acceptance</title><year>1967</year><uniqueid type="imdb" default="true">tt0061452</uniqueid><technicalspecs source="IMDb" imdbid="Tt0061452"><section name="Camera"><item>TCM ACCEPTANCE CAMERA</item></section><section name="Sound mix"><item>Mono</item></section></technicalspecs>\r\n</movie>');
  execFileSync('ffmpeg',['-loglevel','error','-f','lavfi','-i','color=c=black:s=640x360:d=2','-c:v','libx264','-pix_fmt','yuv420p',path.join(movie,'TCM Acceptance (1967).mp4')],{timeout:30000});
  const before={sha256:hash(await readFile(nfo)),mtime:(await stat(nfo,{bigint:true})).mtimeNs.toString()};
  await api('Library/VirtualFolders',{Name:'TCM Acceptance Library',CollectionType:'movies',RefreshLibrary:true,Paths:[movieRoot],LibraryOptions:{ContentType:'movies',PathInfos:[{Path:movieRoot}],EnableRealtimeMonitor:false,SaveLocalMetadata:false,MetadataSavers:[],TypeOptions:[{Type:'Movie',MetadataFetchers:[],ImageFetchers:[]}]}});
