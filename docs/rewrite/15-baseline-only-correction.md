@@ -4,6 +4,14 @@
 
 此要求优先于此前执行记录中把验证面板接入正常产品界面、增设用户功能和更改原交互的计划。交接清单的“补齐”只指完整迁移原版已有能力及其跨平台底层适配，不是产品扩展授权。没有 v4.1.0 原版对应入口和行为的功能不得加入正常产品。内部迁移、回执、诊断测试和权限适配不构成新增产品入口的理由。
 
+## v5.0.2 Windows 旧版直升（2026-12-12）
+
+[TCM v5.0.2](https://github.com/Eric-Hou1997/Tech-Card-Manager/releases/tag/v5.0.2) 已发布。[PR #1](https://github.com/Eric-Hou1997/Tech-Card-Manager/pull/1) 已合并，五目标九个安装包、五个已有语言包、Windows x64 兼容 ZIP 和六份发行附件共 21 个，正式 API 返回的大小与 SHA-256 全部匹配。v5.0.1 原有 20 份资产的 ID、大小与摘要已回读确认。
+
+Windows x64 在隔离目录启动正式 v4.0.2 Portable，定位其媒体目录后运行兼容 ZIP 中的 Upgrade.cmd。验收记录了 v5.0.2 的原生界面启动、IPC、退出与一次迁移回执，验证了媒体目录、语言、原设置、NFO 与旧卡片脚本。正式发布后，Windows 上 v4.0.2 的原更新处理函数匿名访问 GitHub，选中可下载的 `TCM-v5.0.2-Windows-x64-EXE.zip`。旧窗口的下载按钮打开 Release 页面，用户解压兼容包并运行 Upgrade.cmd，按提示从托盘退出旧版。[安装与迁移](https://github.com/Eric-Hou1997/Tech-Card-Manager/actions/runs/48868498074) · [旧版在线检查](https://github.com/Eric-Hou1997/Tech-Card-Manager/actions/runs/48872868006)
+
+两种 Linux 架构在真实 Emby Server 4.9.5.0 上验证了已有卡片显示、显式更新卡片、停止与恢复、卸载后保留 NFO 字节与修改时间。用户个人 Emby 实例未参与。macOS 15 的 GitHub 队列未分配机器，本次 DMG 由本地 Apple Silicon 打包，已检查应用、辅助程序、架构、临时签名和许可文件。[Emby 页面验收](https://github.com/Eric-Hou1997/Tech-Card-Manager/actions/runs/48865359525)
+
 ## v5.0.1 维护验证（2026-12-12）
 
 按 v4.1.0 的两个入口恢复旧目录证据和卡片编号优先级。六个目录对照中，常规、大写、混写、旧 imdbid 和前一 uniqueid 无效的五个电影目录均被识别，无关字段对照未被归为电影。仅供目录分类的旧字段不参与猜测卡片编号。14 部电影先前采集的真实规格在隔离 NFO、只读解析结果和公开索引之间逐字段一致，原文件字节和修改时间均保持。已安装的 v5.0.0 卡片沿用其运行许可版本，显式维护更新脚本后续约切换到新版。旧缓存刷新、官方旧卡片确认升级、修改过的脚本拒绝接管，以及停用与还原已用隔离回归验证。
