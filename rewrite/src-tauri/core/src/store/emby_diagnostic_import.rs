@@ -483,7 +483,7 @@ impl Store {
                 )
                 .at(source.display())
             })?;
-        if hash(&engine) != crate::legacy_process::BASELINE_ENGINE {
+        if !crate::legacy_process::released_engine(&engine) {
             return Err(AppError::new(
                 "migration-source-unverified",
                 "Original Emby worker does not match v4.1.0",

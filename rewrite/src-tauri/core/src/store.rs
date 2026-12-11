@@ -11,6 +11,7 @@ mod legacy_startup;
 mod startup_migration;
 use crate::{contracts::*, hash, library, paths};
 use rusqlite::{params, Connection, OptionalExtension};
+pub use startup_migration::verified_portable_root;
 use std::{
     path::Path,
     sync::{Mutex, MutexGuard},

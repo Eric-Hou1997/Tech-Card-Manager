@@ -100,7 +100,7 @@ impl Guard {
         }
         let mut file = open(&engine, false).map_err(|e| failure(&engine, e))?;
         let before = identity(&file).map_err(|e| failure(&engine, e))?;
-        if before.len != 87186 {
+        if !matches!(before.len, 87024 | 87186) {
             return Err(failure(&engine, "旧版引擎来源不匹配"));
         }
         let mut bytes = Vec::new();
@@ -108,7 +108,7 @@ impl Guard {
             .take(87187)
             .read_to_end(&mut bytes)
             .map_err(|e| failure(&engine, e))?;
-        if hash(&bytes) != crate::legacy_process::BASELINE_ENGINE
+        if !crate::legacy_process::released_engine(&bytes)
             || identity(&file).map_err(|e| failure(&engine, e))? != before
         {
             return Err(failure(&engine, "旧版引擎来源不匹配或已改变"));

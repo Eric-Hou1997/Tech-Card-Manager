@@ -28,7 +28,10 @@ fn restore_startup_data(
     store.import_portable_from_startup_sources(adjacent, || {
         #[cfg(windows)]
         {
-            product_core::windows_startup::legacy_portable()
+            match super::portable_upgrade::remembered()? {
+                Some(source) => Ok(Some(product_core::store::verified_portable_root(&source)?)),
+                None => product_core::windows_startup::legacy_portable(),
+            }
         }
         #[cfg(not(windows))]
         {

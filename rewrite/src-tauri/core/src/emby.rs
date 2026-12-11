@@ -14,12 +14,17 @@ use ts_rs::TS;
 
 const V500_CARD_SHA256: &str = "3b3d36af65fae3e5854a0d3229af0d21640b71df74615cbc8723bff592a2ee08";
 
+const V501_CARD_SHA256: &str = "0b786c6cd1190d8e9bf453ebbe43c5b5f09d83f31af42097ff7665343fb8da67";
+
 // Exact published bytes can be adopted after a reviewed migration even
 // without the original manager journal. A version string is insufficient.
 fn released_card_digest(digest: &str) -> bool {
     matches!(
         digest,
-        V500_CARD_SHA256 | "16ef77094694ddb0bf98f077747992587fa3ab6050c094b45226595b4e564fae"
+        V500_CARD_SHA256
+            | V501_CARD_SHA256
+            | "16ef77094694ddb0bf98f077747992587fa3ab6050c094b45226595b4e564fae"
+            | "d3e1fea19ba0e056325c2f7252c7dc679ff7712ef5c8b251f5c9f1f706706c21"
     )
 }
 
@@ -285,6 +290,7 @@ impl Ownership {
     fn web_card_version(&self) -> &'static str {
         match self.assets.get(JS).map(String::as_str) {
             Some(V500_CARD_SHA256) => "5.0.0",
+            Some(V501_CARD_SHA256) => "5.0.1",
             _ => env!("CARGO_PKG_VERSION"),
         }
     }

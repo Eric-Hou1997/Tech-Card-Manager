@@ -2,9 +2,20 @@ use super::*;
 use crate::migration::MigrationReceipt;
 use std::io::Read;
 
-// windows/engine/windows-engine.ps1 at the scope.json v4.1.0 baseline. The
-// PowerShell engine is read as provenance only and is never executed.
-use crate::legacy_process::BASELINE_ENGINE;
+// The original portable runtime is read only to establish its release provenance.
+pub fn verified_portable_root(portable: &Path) -> Result<std::path::PathBuf> {
+    let source = paths::checked(portable)?;
+    let engine = fixed_file(&source, "runtime/engine/windows-engine.ps1", 8 << 20)?;
+    if !crate::legacy_process::released_engine(&engine) {
+        return Err(AppError::new(
+            "migration-source-unverified",
+            "无法确认旧版 Card 软件数据来源",
+        )
+        .at(source.display()));
+    }
+    paths::within(&source, &source.join("data/settings.json"))?;
+    Ok(source)
+}
 fn destination_in_use(db: &Connection) -> Result<bool> {
     Ok(db.query_row("SELECT EXISTS(SELECT 1 FROM configuration WHERE json_extract(body,'$.revision')>0) OR EXISTS(SELECT 1 FROM items) OR EXISTS(SELECT 1 FROM tasks) OR EXISTS(SELECT 1 FROM preferences WHERE key IN ('media-folders','incremental-settings','lifecycle-settings') OR (key='lifecycle-pending' AND body<>'null')) OR EXISTS(SELECT 1 FROM operations WHERE json_extract(result,'$.kind')='migration')", [], |row| row.get::<_,bool>(0))?)
 }
@@ -83,15 +94,7 @@ impl Store {
             }
             Ok(_) => {}
         }
-        let source = paths::checked(portable)?;
-        let engine = fixed_file(&source, "runtime/engine/windows-engine.ps1", 8 << 20)?;
-        if hash(&engine) != BASELINE_ENGINE {
-            return Err(AppError::new(
-                "migration-source-unverified",
-                "无法确认旧版 Card 软件数据来源",
-            )
-            .at(source.display()));
-        }
+        let source = verified_portable_root(portable)?;
         let settings = fixed_file(&source, "data/settings.json", 1 << 20)?;
         let value: serde_json::Value = serde_json::from_slice(
             settings

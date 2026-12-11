@@ -7,7 +7,14 @@ use std::{fs::File, io::Read, path::Path};
 pub const BASELINE_ENGINE: &str =
     "30b55ab5cd107fef8747ffbd202e290c8738d0e644de6864e9b3adb0795a61f5";
 const ENGINE_PREFIX: &[u8] = b"\xef\xbb\xbfparam(\n    [switch]$IndexOnly,";
-const HTML_PREFIX: &[u8] = b"<!doctype html>\n<!-- Tech Card Manager v4.1.0";
+const V402_ENGINE: &str = "93e509c3a14a9578cdf4172005ed95ed3ee48f3b6a242f246795f9ccd1e0edc0";
+pub(crate) fn released_engine(bytes: &[u8]) -> bool {
+    match bytes.len() {
+        87186 => hash(bytes) == BASELINE_ENGINE,
+        87024 => hash(bytes) == V402_ENGINE,
+        _ => false,
+    }
+}
 
 pub fn candidate_name(name: &str) -> bool {
     let name = name.to_ascii_lowercase();
@@ -32,14 +39,30 @@ fn contains_asset(bytes: &[u8], prefix: &[u8], size: usize, digest: &str) -> boo
 /// Go embeds both original assets unchanged. Matching their complete digests is
 /// provenance evidence, not a code signature or proof of the loaded image bytes.
 pub fn baseline_assets_match(bytes: &[u8]) -> bool {
-    bytes.starts_with(b"MZ")
-        && contains_asset(bytes, ENGINE_PREFIX, 87186, BASELINE_ENGINE)
-        && contains_asset(
-            bytes,
-            HTML_PREFIX,
+    type EmbeddedRelease<'a> = (usize, &'a str, &'a [u8], usize, &'a str);
+    const RELEASES: &[EmbeddedRelease<'_>] = &[
+        (
+            87186,
+            BASELINE_ENGINE,
+            b"<!doctype html>\n<!-- Tech Card Manager v4.1.0",
             98455,
             "d11b8e873b7c801fd057ac09fa808eb32cfa737eb73bf63855c01db8b1bc7078",
-        )
+        ),
+        (
+            87024,
+            V402_ENGINE,
+            b"<!doctype html>\n<!-- Tech Card Manager v4.0.2",
+            53121,
+            "338979d92fde0d600352a50728835a806854af1ead5860e037faba246462bb0a",
+        ),
+    ];
+    bytes.starts_with(b"MZ")
+        && RELEASES
+            .iter()
+            .any(|&(size, engine, html_prefix, html_size, html)| {
+                contains_asset(bytes, ENGINE_PREFIX, size, engine)
+                    && contains_asset(bytes, html_prefix, html_size, html)
+            })
 }
 
 #[derive(Debug, Clone, Serialize, serde::Deserialize)]
@@ -110,7 +133,7 @@ pub fn agent_files(portable: &Path) -> Result<Vec<AgentFile>> {
     let portable = paths::checked(portable)?;
     path_text(&portable)?;
     let engine = portable.join("runtime/engine/windows-engine.ps1");
-    if hash(&read_file(&engine, 8 << 20)?) != BASELINE_ENGINE {
+    if !released_engine(&read_file(&engine, 8 << 20)?) {
         return Err(
             AppError::new("legacy-agent-source", "无法确认旧版 Agent 状态文件来源")
                 .at(portable.display()),

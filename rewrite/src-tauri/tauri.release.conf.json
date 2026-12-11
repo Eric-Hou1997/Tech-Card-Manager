@@ -2,6 +2,7 @@
   "identifier": "io.github.eric-hou1997.tcm",
   "mainBinaryName": "Tech-Card-Manager",
   "bundle": {
+    "windows": {"nsis": {"installerHooks": "windows/portable-upgrade.nsh"}},
     "macOS": {"signingIdentity": "-"},
     "linux": {"rpm": {"depends": ["webkit2gtk4.1", "gtk3", "libayatana-appindicator-gtk3", "dbus-libs", "/usr/bin/pkexec"]}}
   }

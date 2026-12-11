@@ -70,6 +70,9 @@ jobs:
         env:
           TCM_RELEASE_BUILD: '1'
         run: python rewrite/tools/release.py --target ${{ matrix.target }} --target-dir rewrite/src-tauri/target --output build/v5-packages
+      - name: Upgrade stock Windows x64 v4.0.2 with the release companion
+        if: matrix.target == 'x86_64-pc-windows-msvc'
+        run: python tools/rewrite/windows_portable_upgrade.py build/v5-packages
       - uses: actions/upload-artifact@v4
         with:
           name: TCM-v5-${{ matrix.target }}

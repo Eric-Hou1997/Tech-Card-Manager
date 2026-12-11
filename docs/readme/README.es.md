@@ -25,7 +25,7 @@ Indexación NFO de solo lectura y gestión de tarjetas Technical Specifications 
 
 v5.0.0 cambia únicamente la tecnología y la integración con los sistemas, con el objetivo de conservar funciones, interfaz y operaciones de v4.1.0. TCM sigue leyendo NFO, gestionando tarjetas Emby y actualizándose manualmente, sin IA. Las validaciones con Emby real, de toda la interfaz nativa y las operaciones, y de ejecución Windows/Linux siguen incompletas; las comprobaciones del código y los paquetes no las demuestran. Las capturas existentes son referencias de la interfaz original.
 
-La versión v5.0.1 corrige la detección de carpetas de películas antiguas y de identificadores de IMDb con prefijos que combinan mayúsculas y minúsculas. Actualice una carpeta existente para reconstruir el índice de tarjetas. Los archivos NFO se mantienen en modo de solo lectura.
+En Windows x64 se puede actualizar directamente de v4.0.2 Portable a v5.0.2. Deje abierta la aplicación anterior, extraiga el ZIP de compatibilidad de la publicación y ejecute Upgrade.cmd. Cuando se le indique, cierre la aplicación desde la bandeja del sistema. Si ya está cerrada y el inicio de sesión automático de la aplicación está desactivado, ejecute el instalador desde su carpeta anterior. Se conservan las carpetas multimedia, los NFO siguen siendo de solo lectura y las tarjetas instaladas se mantienen hasta el mantenimiento manual.
 
 ## 🎬 Acerca del proyecto
 
@@ -519,19 +519,19 @@ Los paquetes v5 cubren macOS ARM64, Windows x64/ARM64 y Linux x64/ARM64: cinco d
 
 ### 1. Descargar
 
-Descarga de [GitHub Releases](https://github.com/Eric-Hou1997/Tech-Card-Manager/releases) el paquete correspondiente al sistema y a la arquitectura de la aplicación. Los nombres de v5.0.1 se indican abajo. Setup.exe es un instalador; AppImage es un archivo ejecutable.
+Descarga de [GitHub Releases](https://github.com/Eric-Hou1997/Tech-Card-Manager/releases) el paquete correspondiente al sistema y a la arquitectura de la aplicación. Los nombres de v5.0.2 se indican abajo. Setup.exe es un instalador; AppImage es un archivo ejecutable.
 
 | Sistema | Arquitectura | Paquete |
 | --- | --- | --- |
-| macOS | ARM64 | `TCM-v5.0.1-MacOS-AArch64.dmg` |
-| Windows | x64 | `TCM-v5.0.1-Windows-x64-Setup.exe` |
-| Windows | ARM64 | `TCM-v5.0.1-Windows-AArch64-Setup.exe` |
-| Linux | x64 | `TCM-v5.0.1-Linux-x64.AppImage` |
-| Linux | x64 | `TCM-v5.0.1-Linux-x64.deb` |
-| Linux | x64 | `TCM-v5.0.1-Linux-x64.rpm` |
-| Linux | ARM64 | `TCM-v5.0.1-Linux-AArch64.AppImage` |
-| Linux | ARM64 | `TCM-v5.0.1-Linux-AArch64.deb` |
-| Linux | ARM64 | `TCM-v5.0.1-Linux-AArch64.rpm` |
+| macOS | ARM64 | `TCM-v5.0.2-MacOS-AArch64.dmg` |
+| Windows | x64 | `TCM-v5.0.2-Windows-x64-Setup.exe` |
+| Windows | ARM64 | `TCM-v5.0.2-Windows-AArch64-Setup.exe` |
+| Linux | x64 | `TCM-v5.0.2-Linux-x64.AppImage` |
+| Linux | x64 | `TCM-v5.0.2-Linux-x64.deb` |
+| Linux | x64 | `TCM-v5.0.2-Linux-x64.rpm` |
+| Linux | ARM64 | `TCM-v5.0.2-Linux-AArch64.AppImage` |
+| Linux | ARM64 | `TCM-v5.0.2-Linux-AArch64.deb` |
+| Linux | ARM64 | `TCM-v5.0.2-Linux-AArch64.rpm` |
 
 ---
 
@@ -600,7 +600,7 @@ El Administrador puede minimizarse a la bandeja y no necesita permanecer visible
 
 ## 🔄 Actualización
 
-Los ajustes mantienen el proceso manual original: comprobar actualizaciones, confirmar la descarga integrada y abrir el navegador del sistema. La aplicación elige DMG, NSIS, AppImage, DEB o RPM según el canal instalado y no instala actualizaciones ni se sustituye automáticamente. Descargar el paquete adecuado → salir completamente → instalar o sustituir → conservar datos y copias → reiniciar → verificar el estado. DEB/RPM se actualizan con el gestor del sistema. La publicación incluye `TCM-v5.0.1-SHA256SUMS.txt`; verifica primero el resumen del archivo descargado.
+Los ajustes mantienen el proceso manual original: comprobar actualizaciones, confirmar la descarga integrada y abrir el navegador del sistema. La aplicación elige DMG, NSIS, AppImage, DEB o RPM según el canal instalado y no instala actualizaciones ni se sustituye automáticamente. Descargar el paquete adecuado → salir completamente → instalar o sustituir → conservar datos y copias → reiniciar → verificar el estado. DEB/RPM se actualizan con el gestor del sistema. La publicación incluye `TCM-v5.0.2-SHA256SUMS.txt`; verifica primero el resumen del archivo descargado.
 
 ---
 
@@ -689,7 +689,7 @@ Actualmente disponible:
 
 * Código fuente público completo
 * GUI Portable para Windows x64
-* Release v5.0.1
+* Release v5.0.2
 * Archivo de suma de comprobación SHA-256
 * Indexación NFO de solo lectura
 * Tarjeta web Emby Technical Specifications

@@ -4385,7 +4385,7 @@ dependencies = [
 
 [[package]]
 name = "tcm-core"
-version = "5.0.1"
+version = "5.0.2"
 dependencies = [
  "base64 0.22.1",
  "chrono",
@@ -4412,7 +4412,7 @@ dependencies = [
 
 [[package]]
 name = "tcm-validation"
-version = "5.0.1"
+version = "5.0.2"
 dependencies = [
  "keyring",
  "reqwest 0.12.28",

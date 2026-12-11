@@ -1,0 +1,5 @@
+v5.0.2
+
+Windows x64 v4.0.2 Portable can upgrade directly to v5.0.2. Leave the old app open, extract the compatibility ZIP from the release, and run Upgrade.cmd. Quit the old app from its tray when prompted. If it is already closed and login startup is disabled, run the installer from its old directory. Media folders carry over, NFO files stay read-only, and installed cards are retained until manual maintenance.
+
+TCM-v5.0.2-Windows-x64-EXE.zip

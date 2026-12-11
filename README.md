@@ -25,7 +25,7 @@
 
 v5.0.0 仅迁移技术栈与系统适配，目标是保留 v4.1.0 的功能、界面和操作。TCM 仍只读 NFO、管理 Emby 卡片并手动更新，没有 AI。真实 Emby、完整原生界面/操作和 Windows/Linux 运行验收尚未完成；源码检查与制包不代表这些验收通过。现有截图作为原界面参照。
 
-v5.0.1 修复了旧电影目录探测和大小写混写的 IMDb 编号。已有目录可在刷新后重建卡片索引，NFO 文件保持只读。
+Windows x64 的 v4.0.2 Portable 可直接升级到 v5.0.2。保持旧程序打开，在发布页下载兼容 ZIP，解压后运行 Upgrade.cmd，按提示从托盘退出旧程序。若旧程序已退出且未开启登录启动，可把安装器放在原程序目录后运行。新版接续原媒体目录，NFO 保持只读，已有卡片保留到手动维护。
 
 ## 🎬 项目简介
 
@@ -523,19 +523,19 @@ v5 制包覆盖 macOS ARM64、Windows x64/ARM64、Linux x64/ARM64，共五个目
 
 ### 1. 下载
 
-从 [GitHub Releases](https://github.com/Eric-Hou1997/Tech-Card-Manager/releases) 下载与系统、应用架构匹配的安装包。v5.0.1 包文件名如下；Setup.exe 是安装器，AppImage 是可运行文件。
+从 [GitHub Releases](https://github.com/Eric-Hou1997/Tech-Card-Manager/releases) 下载与系统、应用架构匹配的安装包。v5.0.2 包文件名如下；Setup.exe 是安装器，AppImage 是可运行文件。
 
 | 系统 | 架构 | 安装包 |
 | --- | --- | --- |
-| macOS | ARM64 | `TCM-v5.0.1-MacOS-AArch64.dmg` |
-| Windows | x64 | `TCM-v5.0.1-Windows-x64-Setup.exe` |
-| Windows | ARM64 | `TCM-v5.0.1-Windows-AArch64-Setup.exe` |
-| Linux | x64 | `TCM-v5.0.1-Linux-x64.AppImage` |
-| Linux | x64 | `TCM-v5.0.1-Linux-x64.deb` |
-| Linux | x64 | `TCM-v5.0.1-Linux-x64.rpm` |
-| Linux | ARM64 | `TCM-v5.0.1-Linux-AArch64.AppImage` |
-| Linux | ARM64 | `TCM-v5.0.1-Linux-AArch64.deb` |
-| Linux | ARM64 | `TCM-v5.0.1-Linux-AArch64.rpm` |
+| macOS | ARM64 | `TCM-v5.0.2-MacOS-AArch64.dmg` |
+| Windows | x64 | `TCM-v5.0.2-Windows-x64-Setup.exe` |
+| Windows | ARM64 | `TCM-v5.0.2-Windows-AArch64-Setup.exe` |
+| Linux | x64 | `TCM-v5.0.2-Linux-x64.AppImage` |
+| Linux | x64 | `TCM-v5.0.2-Linux-x64.deb` |
+| Linux | x64 | `TCM-v5.0.2-Linux-x64.rpm` |
+| Linux | ARM64 | `TCM-v5.0.2-Linux-AArch64.AppImage` |
+| Linux | ARM64 | `TCM-v5.0.2-Linux-AArch64.deb` |
+| Linux | ARM64 | `TCM-v5.0.2-Linux-AArch64.rpm` |
 
 ---
 
@@ -604,7 +604,7 @@ Manager 可以最小化到托盘，不需要一直显示在桌面。
 
 ## 🔄 更新方式
 
-设置页保留原检查更新、内嵌下载确认与打开系统浏览器的手动流程。它按当前安装渠道选择 DMG、NSIS、AppImage、DEB 或 RPM，不自动安装或替换应用。下载匹配包 → 完全退出 → 安装或替换 → 保留用户数据与备份 → 重启 → 核对运行状态。DEB/RPM 使用系统包管理器升级。发行附件提供 `TCM-v5.0.1-SHA256SUMS.txt`；先核对下载文件摘要。
+设置页保留原检查更新、内嵌下载确认与打开系统浏览器的手动流程。它按当前安装渠道选择 DMG、NSIS、AppImage、DEB 或 RPM，不自动安装或替换应用。下载匹配包 → 完全退出 → 安装或替换 → 保留用户数据与备份 → 重启 → 核对运行状态。DEB/RPM 使用系统包管理器升级。发行附件提供 `TCM-v5.0.2-SHA256SUMS.txt`；先核对下载文件摘要。
 
 ---
 
@@ -695,7 +695,7 @@ main
 
 * 完整公开源码
 * Tauri 2 GUI (macOS ARM64 / Windows x64, ARM64 / Linux x64, ARM64)
-* v5.0.1 Release
+* v5.0.2 Release
 * SHA-256 校验文件
 * 只读 NFO 索引
 * Emby Technical Specifications Web Card

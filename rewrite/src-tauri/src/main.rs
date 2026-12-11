@@ -8,6 +8,8 @@ mod emby;
 mod languages;
 mod lifecycle;
 mod manual_update;
+#[cfg(windows)]
+mod portable_upgrade;
 mod privileged;
 mod update;
 use product_core::services::CredentialStore;
@@ -186,6 +188,10 @@ fn show_startup_error(app: &tauri::AppHandle, error: &str) {
         .blocking_show();
 }
 fn main() {
+    #[cfg(windows)]
+    if let Some(code) = portable_upgrade::installer_request() {
+        std::process::exit(code);
+    }
     if product_core::lifecycle::ignored_agent_launch(std::env::args_os()) {
         // Same deprecated entry as 4.1.0. Do not initialize Tauri, forward a
         // second launch, import data, or recreate an independent resident Agent.

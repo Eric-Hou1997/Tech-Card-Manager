@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "Tech Card Manager",
-  "version": "5.0.1",
+  "version": "5.0.2",
   "identifier": "io.github.eric-hou1997.tcm.validation",
   "build": {
     "beforeDevCommand": "node tools/build-helper.mjs --debug && npm run dev",

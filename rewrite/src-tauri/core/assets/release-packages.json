@@ -1,5 +1,5 @@
 {
-  "version": "5.0.1",
+  "version": "5.0.2",
   "packages": {
     "tcm-darwin-aarch64-app": {"triple": "aarch64-apple-darwin", "kind": "dmg", "pattern": "TCM-v{version}-MacOS-AArch64.dmg"},
     "tcm-windows-x86_64-nsis": {"triple": "x86_64-pc-windows-msvc", "kind": "nsis", "pattern": "TCM-v{version}-Windows-x64-Setup.exe"},

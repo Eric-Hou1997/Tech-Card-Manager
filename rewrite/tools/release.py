@@ -11,6 +11,7 @@ import subprocess
 import sys
 import tempfile
 import plistlib
+import zipfile
 
 ROOT = Path(__file__).resolve().parents[2]
 CATALOG = ROOT / 'rewrite/src-tauri/core/assets/release-packages.json'
@@ -57,6 +58,19 @@ def collect(target, target_dir, output):
         assert not destination.exists(), f'Refusing to overwrite {destination}'
         shutil.copy2(source, destination)
         print(name)
+    if target == 'x86_64-pc-windows-msvc':
+        # The v4 updater checks this exact external ZIP, then opens the Release page.
+        # Run the real, unmodified NSIS with its supported passive restart flags.
+        setup = output / f'TCM-v{version}-Windows-x64-Setup.exe'
+        companion = output / f'TCM-v{version}-Windows-x64-EXE.zip'
+        with zipfile.ZipFile(companion, 'x', zipfile.ZIP_STORED) as archive:
+            archive.write(setup, setup.name)
+            archive.writestr('Upgrade.cmd', f'@echo off\r\n"%~dp0{setup.name}" /P /R\r\nexit /b %errorlevel%\r\n'.encode('ascii'))
+            archive.write(ROOT / 'LICENSE', 'LICENSE')
+            archive.write(ROOT / 'NOTICE', 'NOTICE')
+        with zipfile.ZipFile(companion) as archive:
+            assert archive.testzip() is None
+            assert hashlib.sha256(archive.read(setup.name)).digest() == hashlib.sha256(setup.read_bytes()).digest()
     evidence = {'target': target, 'version': version, 'identifier': config['identifier'],
                 'binaries': {p.name: {'architecture': machine(p), 'sha256': hashlib.sha256(p.read_bytes()).hexdigest()} for p in binaries},
                 'package_checks': ['extracted main/helper architecture', 'packaged LICENSE/NOTICE byte parity'],
